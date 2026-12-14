@@ -261,73 +261,94 @@ class _CreatePropertyScreenState extends ConsumerState<CreatePropertyScreen> {
               const SizedBox(height: 20),
 
               ListingSectionCard(
-                title: 'Property Type & Status',
+                title: l10n?.propertyTypeStatusSection ??
+                    'Property Type & Status',
                 icon: Icons.real_estate_agent_rounded,
                 children: [
                   ListingEnumSelector<String>(
-                    label: 'Property Type',
+                    label: l10n?.propertyTypeLabel ?? 'Property Type',
                     isRequired: true,
                     selectedValue: _propertyType,
-                    options: const [
-                      ListingEnumOption('APARTMENT', 'Apartment'),
-                      ListingEnumOption('DUPLEX', 'Duplex'),
-                      ListingEnumOption('BUILDING', 'Building'),
-                      ListingEnumOption('RESIDENTIAL_PLOT', 'Residential Plot'),
-                      ListingEnumOption('COMMERCIAL_SPACE', 'Commercial'),
+                    options: [
+                      ListingEnumOption(
+                          'APARTMENT', l10n?.optApartment ?? 'Apartment'),
+                      ListingEnumOption('DUPLEX', l10n?.optDuplex ?? 'Duplex'),
+                      ListingEnumOption(
+                          'BUILDING', l10n?.optBuilding ?? 'Building'),
+                      ListingEnumOption('RESIDENTIAL_PLOT',
+                          l10n?.optResidentialPlot ?? 'Residential Plot'),
+                      ListingEnumOption('COMMERCIAL_SPACE',
+                          l10n?.optCommercial ?? 'Commercial'),
                     ],
                     onSelected: (v) => setState(() => _propertyType = v),
                   ),
                   ListingEnumSelector<String>(
-                    label: 'Ownership Type',
+                    label: l10n?.ownershipTypeLabel ?? 'Ownership Type',
                     selectedValue: _ownershipType,
-                    options: const [
-                      ListingEnumOption('FREEHOLD', 'Freehold'),
-                      ListingEnumOption('LEASEHOLD', 'Leasehold'),
+                    options: [
+                      ListingEnumOption(
+                          'FREEHOLD', l10n?.optFreehold ?? 'Freehold'),
+                      ListingEnumOption(
+                          'LEASEHOLD', l10n?.optLeasehold ?? 'Leasehold'),
                     ],
                     onSelected: (v) => setState(() => _ownershipType = v),
                   ),
                   ListingEnumSelector<String>(
-                    label: 'Completion Status',
+                    label: l10n?.completionStatusLabel ?? 'Completion Status',
                     selectedValue: _completionStatus,
-                    options: const [
-                      ListingEnumOption('READY', 'Ready'),
+                    options: [
+                      ListingEnumOption('READY', l10n?.optReady ?? 'Ready'),
+                      ListingEnumOption('UNDER_CONSTRUCTION',
+                          l10n?.optUnderConstruction ?? 'Under Construction'),
                       ListingEnumOption(
-                          'UNDER_CONSTRUCTION', 'Under Construction'),
-                      ListingEnumOption('UPCOMING', 'Upcoming'),
+                          'UPCOMING', l10n?.optUpcoming ?? 'Upcoming'),
                     ],
                     onSelected: (v) => setState(() => _completionStatus = v),
                   ),
                   ListingTextField(
                     controller: _titleController,
-                    label: 'Property Title',
-                    hint: '1850 Sq Ft South-Facing Luxury Flat in Bashundhara',
+                    label: l10n?.propertyTitleLabel ?? 'Property Title',
+                    hint: l10n?.propertyTitleHint ??
+                        '1850 Sq Ft South-Facing Luxury Flat in Bashundhara',
                     isRequired: true,
-                    validator: (v) =>
-                        ListingFormHelpers.requiredMin(v, 'Title', 5),
+                    validator: (v) => ListingFormHelpers.requiredMin(
+                      v,
+                      l10n?.titleValidationField ?? 'Title',
+                      5,
+                      l10n: l10n,
+                    ),
                   ),
                   ListingTextField(
                     controller: _descriptionController,
-                    label: 'Description',
-                    hint: 'Describe construction quality, documents, and area...',
+                    label: l10n?.descriptionLabel ?? 'Description',
+                    hint: l10n?.propertyDescHint ??
+                        'Describe construction quality, documents, and area...',
                     maxLines: 4,
                     isRequired: true,
-                    validator: (v) =>
-                        ListingFormHelpers.requiredMin(v, 'Description', 10),
+                    validator: (v) => ListingFormHelpers.requiredMin(
+                      v,
+                      l10n?.descriptionLabel ?? 'Description',
+                      10,
+                      l10n: l10n,
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 20),
 
               ListingSectionCard(
-                title: 'Pricing & Financials (BDT)',
+                title: l10n?.pricingFinancialsSection ??
+                    'Pricing & Financials (BDT)',
                 icon: Icons.payments_outlined,
                 children: [
                   ListingEnumSelector<String>(
-                    label: 'Price Unit',
+                    label: l10n?.priceUnitLabel ?? 'Price Unit',
                     selectedValue: _priceUnit,
-                    options: const [
-                      ListingEnumOption('TOTAL', 'Total Price'),
-                      ListingEnumOption('PER_MONTH', 'Per Month (Installment)'),
+                    options: [
+                      ListingEnumOption(
+                          'TOTAL', l10n?.optTotalPrice ?? 'Total Price'),
+                      ListingEnumOption('PER_MONTH',
+                          l10n?.optPerMonthInstallment ?? 'Per Month (Installment)'),
                     ],
                     onSelected: (v) => setState(() => _priceUnit = v),
                   ),
@@ -336,19 +357,22 @@ class _CreatePropertyScreenState extends ConsumerState<CreatePropertyScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _priceController,
-                          label: 'Asking Price (৳)',
+                          label: l10n?.askingPriceLabel ?? 'Asking Price (৳)',
                           hint: '12500000',
                           keyboardType: TextInputType.number,
                           isRequired: true,
-                          validator: (v) =>
-                              ListingFormHelpers.requiredNumber(v, 'Price'),
+                          validator: (v) => ListingFormHelpers.requiredNumber(
+                            v,
+                            l10n?.askingPriceLabel ?? 'Price',
+                            l10n: l10n,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: ListingTextField(
                           controller: _originalPriceController,
-                          label: 'Original Price',
+                          label: l10n?.originalPriceLabel ?? 'Original Price',
                           hint: '13500000',
                           keyboardType: TextInputType.number,
                         ),
@@ -357,22 +381,25 @@ class _CreatePropertyScreenState extends ConsumerState<CreatePropertyScreen> {
                   ),
                   ListingTextField(
                     controller: _securityDepositController,
-                    label: 'Booking / Token Money (Optional)',
+                    label: l10n?.tokenMoneyOptionalLabel ??
+                        'Booking / Token Money (Optional)',
                     hint: '500000',
                     keyboardType: TextInputType.number,
                   ),
                   ListingSwitchTile(
-                    title: 'Registered Deed Ready',
+                    title: l10n?.registeredDeedReadyLabel ??
+                        'Registered Deed Ready',
                     value: _registeredDeedReady,
                     onChanged: (v) => setState(() => _registeredDeedReady = v),
                   ),
                   ListingSwitchTile(
-                    title: 'Price Negotiable',
+                    title: l10n?.priceNegotiableLabel ?? 'Price Negotiable',
                     value: _isNegotiable,
                     onChanged: (v) => setState(() => _isNegotiable = v),
                   ),
                   ListingSwitchTile(
-                    title: 'Allow Site-Visit / Booking Requests',
+                    title: l10n?.allowSiteVisitBookingLabel ??
+                        'Allow Site-Visit / Booking Requests',
                     value: _bookingEnabled,
                     onChanged: (v) => setState(() => _bookingEnabled = v),
                   ),
@@ -381,7 +408,8 @@ class _CreatePropertyScreenState extends ConsumerState<CreatePropertyScreen> {
               const SizedBox(height: 20),
 
               ListingSectionCard(
-                title: 'Dimensions & Developer',
+                title: l10n?.dimensionsDeveloperSection ??
+                    'Dimensions & Developer',
                 icon: Icons.straighten_rounded,
                 children: [
                   Row(
@@ -389,7 +417,7 @@ class _CreatePropertyScreenState extends ConsumerState<CreatePropertyScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _flatSizeController,
-                          label: 'Flat Size (Sq Ft)',
+                          label: l10n?.flatSizeSqFtLabel ?? 'Flat Size (Sq Ft)',
                           hint: '1850',
                           keyboardType: TextInputType.number,
                         ),
@@ -398,7 +426,7 @@ class _CreatePropertyScreenState extends ConsumerState<CreatePropertyScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _landAreaController,
-                          label: 'Land Area (Sq Ft)',
+                          label: l10n?.landAreaSqFtLabel ?? 'Land Area (Sq Ft)',
                           hint: '3600',
                           keyboardType: TextInputType.number,
                         ),
@@ -410,7 +438,7 @@ class _CreatePropertyScreenState extends ConsumerState<CreatePropertyScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _bedroomsController,
-                          label: 'Bedrooms',
+                          label: l10n?.bedroomsLabel ?? 'Bedrooms',
                           hint: '3',
                           keyboardType: TextInputType.number,
                         ),
@@ -419,7 +447,7 @@ class _CreatePropertyScreenState extends ConsumerState<CreatePropertyScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _bathroomsController,
-                          label: 'Bathrooms',
+                          label: l10n?.bathroomsLabel ?? 'Bathrooms',
                           hint: '3',
                           keyboardType: TextInputType.number,
                         ),
@@ -431,7 +459,7 @@ class _CreatePropertyScreenState extends ConsumerState<CreatePropertyScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _balconiesController,
-                          label: 'Balconies',
+                          label: l10n?.balconiesLabel ?? 'Balconies',
                           hint: '2',
                           keyboardType: TextInputType.number,
                         ),
@@ -440,7 +468,8 @@ class _CreatePropertyScreenState extends ConsumerState<CreatePropertyScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _parkingSpacesController,
-                          label: 'Parking Spaces',
+                          label:
+                              l10n?.parkingSpacesLabel ?? 'Parking Spaces',
                           hint: '1',
                           keyboardType: TextInputType.number,
                         ),
@@ -452,15 +481,16 @@ class _CreatePropertyScreenState extends ConsumerState<CreatePropertyScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _facingDirectionController,
-                          label: 'Facing Direction',
-                          hint: 'South',
+                          label:
+                              l10n?.facingDirectionLabel ?? 'Facing Direction',
+                          hint: l10n?.southHint ?? 'South',
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: ListingTextField(
                           controller: _roadWidthController,
-                          label: 'Road Width (ft)',
+                          label: l10n?.roadWidthFtLabel ?? 'Road Width (ft)',
                           hint: '25',
                           keyboardType: TextInputType.number,
                         ),
@@ -469,8 +499,10 @@ class _CreatePropertyScreenState extends ConsumerState<CreatePropertyScreen> {
                   ),
                   ListingTextField(
                     controller: _developerNameController,
-                    label: 'Developer Name (Optional)',
-                    hint: 'FindBookStay Builders Ltd.',
+                    label: l10n?.developerNameOptionalLabel ??
+                        'Developer Name (Optional)',
+                    hint: l10n?.developerNameHint ??
+                        'FindBookStay Builders Ltd.',
                   ),
                   GestureDetector(
                     onTap: _pickHandoverDate,
@@ -501,8 +533,12 @@ class _CreatePropertyScreenState extends ConsumerState<CreatePropertyScreen> {
                           Expanded(
                             child: Text(
                               _handoverDate != null
-                                  ? 'Handover Date: ${AppFormatters.formatDate(_handoverDate!)}'
-                                  : 'Handover Date (Optional)',
+                                  ? (l10n?.handoverDateWithDate(
+                                          AppFormatters.formatDate(
+                                              _handoverDate!)) ??
+                                      'Handover Date: ${AppFormatters.formatDate(_handoverDate!)}')
+                                  : (l10n?.handoverDateOptional ??
+                                      'Handover Date (Optional)'),
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w600,
@@ -519,6 +555,7 @@ class _CreatePropertyScreenState extends ConsumerState<CreatePropertyScreen> {
               const SizedBox(height: 20),
 
               ListingFormHelpers.buildLocationSection(
+                context,
                 addressController: _addressController,
                 areaController: _areaController,
                 cityController: _cityController,
@@ -528,6 +565,7 @@ class _CreatePropertyScreenState extends ConsumerState<CreatePropertyScreen> {
               const SizedBox(height: 20),
 
               ListingFormHelpers.buildContactSection(
+                context,
                 phoneController: _phoneController,
                 emailController: _emailController,
                 videoUrlController: _videoUrlController,
@@ -536,11 +574,12 @@ class _CreatePropertyScreenState extends ConsumerState<CreatePropertyScreen> {
               const SizedBox(height: 20),
 
               ListingSectionCard(
-                title: 'Amenities & Nearby',
+                title: l10n?.amenitiesNearbySection ?? 'Amenities & Nearby',
                 icon: Icons.checklist_rounded,
                 children: [
                   ListingTagsSelector(
-                    label: 'Building & Property Amenities',
+                    label: l10n?.buildingAmenitiesLabel ??
+                        'Building & Property Amenities',
                     presets: const [
                       'Lift',
                       'Generator Backup',
@@ -555,7 +594,7 @@ class _CreatePropertyScreenState extends ConsumerState<CreatePropertyScreen> {
                     onChanged: (list) => setState(() => _amenities = list),
                   ),
                   ListingTagsSelector(
-                    label: 'Nearby Landmarks',
+                    label: l10n?.nearbyLandmarksLabel ?? 'Nearby Landmarks',
                     presets: const [
                       'School / University',
                       'Hospital',

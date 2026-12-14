@@ -157,7 +157,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsSubtitle => 'Booking alerts, owner messages';
 
   @override
-  String get languageAndCurrency => 'Language & Currency';
+  String get languageAndCurrency => 'Language';
 
   @override
   String get selectLanguage => 'Select Language';
@@ -756,4 +756,820 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get submitListing => 'Publish Listing';
+
+  @override
+  String get photosAndMediaSection => 'Photos & Media';
+
+  @override
+  String get coverPhotoLabel => 'Cover Photo';
+
+  @override
+  String get tapToUploadCover => 'Tap to upload cover image';
+
+  @override
+  String get optimizedOnUpload => 'Optimized automatically on upload';
+
+  @override
+  String galleryPhotosCount(int count) {
+    return 'Gallery Photos ($count/15)';
+  }
+
+  @override
+  String get addPhotosBtn => 'Add Photos';
+
+  @override
+  String get takeAPhoto => 'Take a Photo';
+
+  @override
+  String get addCustomItemHint => 'Add custom item...';
+
+  @override
+  String get addBtn => 'Add';
+
+  @override
+  String get locationSection => 'Location';
+
+  @override
+  String get streetAddressLabel => 'Street Address';
+
+  @override
+  String get streetAddressHint => 'House 12, Road 4, Block B';
+
+  @override
+  String get areaNeighborhoodLabel => 'Area / Neighborhood';
+
+  @override
+  String get areaHint => 'Banani';
+
+  @override
+  String get cityLabel => 'City';
+
+  @override
+  String get cityHint => 'Dhaka';
+
+  @override
+  String get districtLabel => 'District';
+
+  @override
+  String get stateDivisionLabel => 'State / Division';
+
+  @override
+  String get zipCodeLabel => 'Zip Code';
+
+  @override
+  String get divisionLabel => 'Division';
+
+  @override
+  String get divisionHint => 'Dhaka Division';
+
+  @override
+  String get contactMediaLinksSection => 'Contact & Media Links';
+
+  @override
+  String get contactPhoneLabel => 'Contact Phone';
+
+  @override
+  String get whatsappOptionalLabel => 'WhatsApp Number (Optional)';
+
+  @override
+  String get contactEmailOptionalLabel => 'Contact Email (Optional)';
+
+  @override
+  String get videoUrlOptionalLabel => 'Video URL (Optional)';
+
+  @override
+  String get virtualTourOptionalLabel => 'Virtual Tour URL (Optional)';
+
+  @override
+  String fieldIsRequired(String field) {
+    return '$field is required.';
+  }
+
+  @override
+  String fieldMinLength(String field, int min) {
+    return '$field must be at least $min characters.';
+  }
+
+  @override
+  String fieldValidNumber(String field) {
+    return 'Enter a valid number for $field.';
+  }
+
+  @override
+  String fieldMinValue(String field, String min) {
+    return '$field must be at least $min.';
+  }
+
+  @override
+  String get contactPhoneRequired => 'Contact phone is required.';
+
+  @override
+  String get contactPhoneMinLength =>
+      'Contact phone must be at least 11 characters.';
+
+  @override
+  String get validEmailError => 'Enter a valid email address.';
+
+  @override
+  String get validUrlError => 'Enter a valid URL (e.g. https://...)';
+
+  @override
+  String get fixHighlightedFields =>
+      'Please fix the highlighted required fields.';
+
+  @override
+  String get submitListingFailed =>
+      'Failed to submit listing. Please try again.';
+
+  @override
+  String get descriptionLabel => 'Description';
+
+  @override
+  String get titleValidationField => 'Title';
+
+  @override
+  String get addressValidationField => 'Address';
+
+  @override
+  String get areaValidationField => 'Area';
+
+  @override
+  String get cityValidationField => 'City';
+
+  @override
+  String get originalPriceLabel => 'Original Price';
+
+  @override
+  String get securityDepositLabel => 'Security Deposit';
+
+  @override
+  String get bedroomsLabel => 'Bedrooms';
+
+  @override
+  String get bathroomsLabel => 'Bathrooms';
+
+  @override
+  String get balconiesLabel => 'Balconies';
+
+  @override
+  String get priceNegotiableLabel => 'Price Negotiable';
+
+  @override
+  String get petsAllowedLabel => 'Pets Allowed';
+
+  @override
+  String get amenitiesLabel => 'Amenities';
+
+  @override
+  String get amenitiesRulesNearbySection => 'Amenities, Rules & Nearby';
+
+  @override
+  String get nearbyPlacesLabel => 'Nearby Places';
+
+  @override
+  String get nearbyLandmarksLabel => 'Nearby Landmarks';
+
+  @override
+  String get homeCategorySection => 'Rental Category & Details';
+
+  @override
+  String get spaceTypeLabel => 'Space Type';
+
+  @override
+  String get optFamilyFlat => 'Family Flat';
+
+  @override
+  String get optBachelorSeat => 'Bachelor Seat';
+
+  @override
+  String get optSingleRoom => 'Single Room';
+
+  @override
+  String get optSublet => 'Sublet';
+
+  @override
+  String get optStudio => 'Studio';
+
+  @override
+  String get optHostel => 'Hostel';
+
+  @override
+  String get preferredTenantLabel => 'Preferred Tenant';
+
+  @override
+  String get optAnyone => 'Anyone';
+
+  @override
+  String get optFamily => 'Family';
+
+  @override
+  String get optBachelor => 'Bachelor';
+
+  @override
+  String get optBachelorMale => 'Bachelor (Male)';
+
+  @override
+  String get optBachelorFemale => 'Bachelor (Female)';
+
+  @override
+  String get optJobHolder => 'Job Holder';
+
+  @override
+  String get optStudent => 'Student';
+
+  @override
+  String get optFemaleOnly => 'Female Only';
+
+  @override
+  String get listingTitleLabel => 'Listing Title';
+
+  @override
+  String get homeTitleHint => 'Spacious 3 Bed Family Flat in Banani';
+
+  @override
+  String get homeDescHint =>
+      'Describe the flat, surroundings, and highlights...';
+
+  @override
+  String get monthlyRentChargesSection => 'Monthly Rent & Charges (BDT)';
+
+  @override
+  String get monthlyRentLabel => 'Monthly Rent (৳)';
+
+  @override
+  String get serviceChargeLabel => 'Service Charge';
+
+  @override
+  String get advanceMonthsLabel => 'Advance Months';
+
+  @override
+  String get rentNegotiableLabel => 'Rent Negotiable';
+
+  @override
+  String get homeSpecsSection => 'Specifications & Facilities';
+
+  @override
+  String get sizeSqFtLabel => 'Size (Sq Ft)';
+
+  @override
+  String get floorLevelLabel => 'Floor Level';
+
+  @override
+  String get totalFloorsLabel => 'Total Floors';
+
+  @override
+  String get totalSeatsLabel => 'Total Seats';
+
+  @override
+  String get availableSeatsLabel => 'Available Seats';
+
+  @override
+  String get parkingLabel => 'Parking';
+
+  @override
+  String get optNone => 'None';
+
+  @override
+  String get optBike => 'Bike';
+
+  @override
+  String get optCar => 'Car';
+
+  @override
+  String get optBikeAndCar => 'Bike & Car';
+
+  @override
+  String get gasSupplyLabel => 'Gas Supply';
+
+  @override
+  String get optLineGas => 'Line Gas';
+
+  @override
+  String get optCylinder => 'Cylinder';
+
+  @override
+  String get electricityMeterLabel => 'Electricity Meter';
+
+  @override
+  String get optPrepaid => 'Prepaid';
+
+  @override
+  String get optPostpaid => 'Postpaid';
+
+  @override
+  String get optIncluded => 'Included';
+
+  @override
+  String get propertyOwnerLabel => 'Property Owner';
+
+  @override
+  String get postingDirectlyAsOwner => 'Posting directly as owner';
+
+  @override
+  String get furnishedLabel => 'Furnished';
+
+  @override
+  String get attachedBathLabel => 'Attached Bath';
+
+  @override
+  String get liftElevatorLabel => 'Lift / Elevator';
+
+  @override
+  String get generatorBackupLabel => 'Generator Backup';
+
+  @override
+  String get cctvSurveillanceLabel => 'CCTV Surveillance';
+
+  @override
+  String get securityGuardLabel => 'Security Guard';
+
+  @override
+  String get mealSystemLabel => 'Meal System Available';
+
+  @override
+  String get waterBillIncludedLabel => 'Water Bill Included';
+
+  @override
+  String get gasBillIncludedLabel => 'Gas Bill Included';
+
+  @override
+  String get internetIncludedLabel => 'Internet Included';
+
+  @override
+  String get smokingAllowedLabel => 'Smoking Allowed';
+
+  @override
+  String get leaseAvailabilitySection => 'Lease & Availability';
+
+  @override
+  String availableFromWithDate(String date) {
+    return 'Available from: $date';
+  }
+
+  @override
+  String get availableFromOptional => 'Available From Date (Optional)';
+
+  @override
+  String get minLeaseMonthsLabel => 'Min Lease (Months)';
+
+  @override
+  String get noticePeriodMonthsLabel => 'Notice Period (Months)';
+
+  @override
+  String get preferredViewingTimeLabel => 'Preferred Viewing Time';
+
+  @override
+  String get preferredViewingTimeHint => '4:00 PM - 7:00 PM';
+
+  @override
+  String get houseRulesLabel => 'House Rules';
+
+  @override
+  String get stayCategorySection => 'Stay Type & Details';
+
+  @override
+  String get stayCategoryLabel => 'Stay Category';
+
+  @override
+  String get optHotel => 'Hotel';
+
+  @override
+  String get optResort => 'Resort';
+
+  @override
+  String get optGuestHouse => 'Guest House';
+
+  @override
+  String get optHolidayHome => 'Holiday Home';
+
+  @override
+  String get optServicedApartment => 'Serviced Apartment';
+
+  @override
+  String get roomTypeLabel => 'Room Type';
+
+  @override
+  String get optSingle => 'Single';
+
+  @override
+  String get optDouble => 'Double';
+
+  @override
+  String get optSuite => 'Suite';
+
+  @override
+  String get optDeluxe => 'Deluxe';
+
+  @override
+  String get optVilla => 'Villa';
+
+  @override
+  String get stayTitleLabel => 'Stay Title';
+
+  @override
+  String get stayTitleHint => 'Ocean View Deluxe Suite at Sea Breeze Resort';
+
+  @override
+  String get stayDescHint =>
+      'Describe the room, view, dining, and hospitality...';
+
+  @override
+  String get ratesPolicySection => 'Rates & Booking Policy';
+
+  @override
+  String get pricingUnitLabel => 'Pricing Unit';
+
+  @override
+  String get optPerNight => 'Per Night';
+
+  @override
+  String get optPerDay => 'Per Day';
+
+  @override
+  String get optPerMonth => 'Per Month';
+
+  @override
+  String get rateLabel => 'Rate (৳)';
+
+  @override
+  String get extraGuestFeeLabel => 'Extra Guest Fee';
+
+  @override
+  String get cancellationPolicyLabel => 'Cancellation Policy';
+
+  @override
+  String get optFlexible => 'Flexible';
+
+  @override
+  String get optModerate => 'Moderate';
+
+  @override
+  String get optStrict => 'Strict';
+
+  @override
+  String get instantBookingEnabledLabel => 'Instant Booking Enabled';
+
+  @override
+  String get guestCapacityTimingSection => 'Guest Capacity & Timing';
+
+  @override
+  String get maxGuestsLabel => 'Max Guests';
+
+  @override
+  String get bedCountLabel => 'Bed Count';
+
+  @override
+  String get checkInTimeLabel => 'Check-In Time';
+
+  @override
+  String get checkOutTimeLabel => 'Check-Out Time';
+
+  @override
+  String get reception24hLabel => '24/7 Reception Desk';
+
+  @override
+  String get freeBreakfastLabel => 'Complimentary Breakfast';
+
+  @override
+  String get childrenAllowedLabel => 'Children Allowed';
+
+  @override
+  String get stayRulesLabel => 'Stay Rules';
+
+  @override
+  String get nearbyAttractionsLabel => 'Nearby Attractions';
+
+  @override
+  String get turfSpecsSection => 'Turf Specifications';
+
+  @override
+  String get sportTypeLabel => 'Sport Type';
+
+  @override
+  String get optFootball => 'Football';
+
+  @override
+  String get optCricket => 'Cricket';
+
+  @override
+  String get optBadminton => 'Badminton';
+
+  @override
+  String get optBasketball => 'Basketball';
+
+  @override
+  String get optMultiSport => 'Multi-Sport';
+
+  @override
+  String get turfSizeLabel => 'Turf Size';
+
+  @override
+  String get opt5ASide => '5-a-side';
+
+  @override
+  String get opt7ASide => '7-a-side';
+
+  @override
+  String get opt11ASide => '11-a-side';
+
+  @override
+  String get optFullGround => 'Full Ground';
+
+  @override
+  String get optSingleCourt => 'Single Court';
+
+  @override
+  String get surfaceTypeLabel => 'Surface Type';
+
+  @override
+  String get optArtificialGrass => 'Artificial Grass';
+
+  @override
+  String get optNaturalGrass => 'Natural Grass';
+
+  @override
+  String get optWooden => 'Wooden';
+
+  @override
+  String get optSynthetic => 'Synthetic';
+
+  @override
+  String get optClay => 'Clay';
+
+  @override
+  String get turfTitleLabel => 'Turf Name / Title';
+
+  @override
+  String get turfTitleHint => 'GreenField Rooftop FIFA Turf - Dhanmondi';
+
+  @override
+  String get turfDescHint =>
+      'Describe pitch size, lighting, and venue rules...';
+
+  @override
+  String get pricingSlotRulesSection => 'Pricing & Slot Rules';
+
+  @override
+  String get rateUnitLabel => 'Rate Unit';
+
+  @override
+  String get optPerHour => 'Per Hour';
+
+  @override
+  String get originalRateLabel => 'Original Rate';
+
+  @override
+  String get slotDurationMinLabel => 'Slot Duration (Min)';
+
+  @override
+  String get minBookingMinLabel => 'Min Booking (Min)';
+
+  @override
+  String get maxBookingMinLabel => 'Max Booking (Min)';
+
+  @override
+  String get playersCapacityLabel => 'Players Capacity';
+
+  @override
+  String get bufferMinLabel => 'Buffer (Min)';
+
+  @override
+  String get floodlightsAvailableLabel => 'Floodlights Available';
+
+  @override
+  String get onlineSlotBookingLabel => 'Online Slot Booking Enabled';
+
+  @override
+  String get equipmentRentalLabel => 'Equipment Rental Available';
+
+  @override
+  String get equipmentIncludedLabel => 'Equipment Included (Balls/Bibs)';
+
+  @override
+  String get changingRoomLabel => 'Changing Room Available';
+
+  @override
+  String get showerFacilitiesLabel => 'Shower Facilities';
+
+  @override
+  String get parkingAvailableLabel => 'Parking Available';
+
+  @override
+  String get venueAmenitiesLabel => 'Venue Amenities';
+
+  @override
+  String get pitchRulesLabel => 'Pitch Rules';
+
+  @override
+  String get propertyTypeStatusSection => 'Property Type & Status';
+
+  @override
+  String get propertyTypeLabel => 'Property Type';
+
+  @override
+  String get optApartment => 'Apartment';
+
+  @override
+  String get optDuplex => 'Duplex';
+
+  @override
+  String get optBuilding => 'Building';
+
+  @override
+  String get optResidentialPlot => 'Residential Plot';
+
+  @override
+  String get optCommercial => 'Commercial';
+
+  @override
+  String get ownershipTypeLabel => 'Ownership Type';
+
+  @override
+  String get optFreehold => 'Freehold';
+
+  @override
+  String get optLeasehold => 'Leasehold';
+
+  @override
+  String get completionStatusLabel => 'Completion Status';
+
+  @override
+  String get optReady => 'Ready';
+
+  @override
+  String get optUnderConstruction => 'Under Construction';
+
+  @override
+  String get optUpcoming => 'Upcoming';
+
+  @override
+  String get propertyTitleLabel => 'Property Title';
+
+  @override
+  String get propertyTitleHint =>
+      '1850 Sq Ft South-Facing Luxury Flat in Bashundhara';
+
+  @override
+  String get propertyDescHint =>
+      'Describe construction quality, documents, and area...';
+
+  @override
+  String get pricingFinancialsSection => 'Pricing & Financials (BDT)';
+
+  @override
+  String get priceUnitLabel => 'Price Unit';
+
+  @override
+  String get optTotalPrice => 'Total Price';
+
+  @override
+  String get optPerMonthInstallment => 'Per Month (Installment)';
+
+  @override
+  String get askingPriceLabel => 'Asking Price (৳)';
+
+  @override
+  String get tokenMoneyOptionalLabel => 'Booking / Token Money (Optional)';
+
+  @override
+  String get registeredDeedReadyLabel => 'Registered Deed Ready';
+
+  @override
+  String get allowSiteVisitBookingLabel =>
+      'Allow Site-Visit / Booking Requests';
+
+  @override
+  String get dimensionsDeveloperSection => 'Dimensions & Developer';
+
+  @override
+  String get flatSizeSqFtLabel => 'Flat Size (Sq Ft)';
+
+  @override
+  String get landAreaSqFtLabel => 'Land Area (Sq Ft)';
+
+  @override
+  String get parkingSpacesLabel => 'Parking Spaces';
+
+  @override
+  String get facingDirectionLabel => 'Facing Direction';
+
+  @override
+  String get southHint => 'South';
+
+  @override
+  String get roadWidthFtLabel => 'Road Width (ft)';
+
+  @override
+  String get developerNameOptionalLabel => 'Developer Name (Optional)';
+
+  @override
+  String get developerNameHint => 'FindBookStay Builders Ltd.';
+
+  @override
+  String handoverDateWithDate(String date) {
+    return 'Handover Date: $date';
+  }
+
+  @override
+  String get handoverDateOptional => 'Handover Date (Optional)';
+
+  @override
+  String get amenitiesNearbySection => 'Amenities & Nearby';
+
+  @override
+  String get buildingAmenitiesLabel => 'Building & Property Amenities';
+
+  @override
+  String get homeHeroSubtitle => 'Find your next space';
+
+  @override
+  String get homeSearchHint => 'Search area, flat, resort or turf...';
+
+  @override
+  String get popularAreasTitle => 'Popular Areas';
+
+  @override
+  String get latestSpacesTitle => 'Latest Spaces';
+
+  @override
+  String get browseByCategory => 'Browse by Category';
+
+  @override
+  String get allCities => 'All Cities';
+
+  @override
+  String get selectCityTitle => 'Select City';
+
+  @override
+  String get sortByTitle => 'Sort Listings';
+
+  @override
+  String get sortNewest => 'Newest First';
+
+  @override
+  String get sortPriceLow => 'Price: Low to High';
+
+  @override
+  String get sortPriceHigh => 'Price: High to Low';
+
+  @override
+  String get clearFilters => 'Clear Filters';
+
+  @override
+  String get refreshFeed => 'Refresh';
+
+  @override
+  String get verifiedBadge => 'Verified';
+
+  @override
+  String get featuredBadge => 'Featured';
+
+  @override
+  String get perMonthShort => '/mo';
+
+  @override
+  String get perNightShort => '/night';
+
+  @override
+  String get perHourShort => '/hr';
+
+  @override
+  String get totalPriceTag => 'Total';
+
+  @override
+  String get hostBannerTitle => 'Own a flat, stay, turf or property?';
+
+  @override
+  String get hostBannerSubtitle => 'List in 2 minutes with 0% broker fees.';
+
+  @override
+  String get hostBannerCta => 'List Now';
+
+  @override
+  String get quickViewCallOwner => 'Call Owner';
+
+  @override
+  String get quickViewAmenities => 'Amenities';
+
+  @override
+  String get quickViewDescription => 'About this space';
+
+  @override
+  String get catSubRent => 'Flats & Seats';
+
+  @override
+  String get catSubStay => 'Hotels & Resorts';
+
+  @override
+  String get catSubTurf => 'Hourly Pitches';
+
+  @override
+  String get catSubBuy => 'Verified Deeds';
+
+  @override
+  String get chooseListingTypeTitle => 'What would you like to list?';
+
+  @override
+  String get chooseListingTypeSubtitle =>
+      'Select a category to open its publishing form';
 }

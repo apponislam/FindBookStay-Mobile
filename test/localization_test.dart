@@ -93,7 +93,7 @@ void main() {
       expect(l10n.personalInfo, equals('Personal Information'));
       expect(l10n.editProfile, equals('Edit Profile'));
       expect(l10n.saveChanges, equals('Save Changes'));
-      expect(l10n.languageAndCurrency, equals('Language & Currency'));
+      expect(l10n.languageAndCurrency, equals('Language'));
       expect(l10n.english, equals('English'));
       expect(l10n.bangla, equals('বাংলা'));
       expect(l10n.joinFindBookStay, equals('Join FindBookStay'));
@@ -117,7 +117,7 @@ void main() {
       expect(l10n.personalInfo, equals('ব্যক্তিগত তথ্য'));
       expect(l10n.editProfile, equals('প্রোফাইল এডিট'));
       expect(l10n.saveChanges, equals('পরিবর্তন সংরক্ষণ করুন'));
-      expect(l10n.languageAndCurrency, equals('ভাষা ও মুদ্রা'));
+      expect(l10n.languageAndCurrency, equals('ভাষা'));
       expect(l10n.english, equals('English'));
       expect(l10n.bangla, equals('বাংলা'));
       expect(l10n.joinFindBookStay, equals('ফাইন্ডবুকস্টে-তে যোগ দিন'));

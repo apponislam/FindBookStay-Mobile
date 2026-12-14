@@ -232,68 +232,83 @@ class _CreateStayScreenState extends ConsumerState<CreateStayScreen> {
               const SizedBox(height: 20),
 
               ListingSectionCard(
-                title: 'Stay Type & Details',
+                title: l10n?.stayCategorySection ?? 'Stay Type & Details',
                 icon: Icons.hotel_rounded,
                 children: [
                   ListingEnumSelector<String>(
-                    label: 'Stay Category',
+                    label: l10n?.stayCategoryLabel ?? 'Stay Category',
                     isRequired: true,
                     selectedValue: _stayType,
-                    options: const [
-                      ListingEnumOption('HOTEL', 'Hotel'),
-                      ListingEnumOption('RESORT', 'Resort'),
-                      ListingEnumOption('GUEST_HOUSE', 'Guest House'),
-                      ListingEnumOption('HOLIDAY_HOME', 'Holiday Home'),
-                      ListingEnumOption(
-                          'SERVICED_APARTMENT', 'Serviced Apartment'),
+                    options: [
+                      ListingEnumOption('HOTEL', l10n?.optHotel ?? 'Hotel'),
+                      ListingEnumOption('RESORT', l10n?.optResort ?? 'Resort'),
+                      ListingEnumOption('GUEST_HOUSE',
+                          l10n?.optGuestHouse ?? 'Guest House'),
+                      ListingEnumOption('HOLIDAY_HOME',
+                          l10n?.optHolidayHome ?? 'Holiday Home'),
+                      ListingEnumOption('SERVICED_APARTMENT',
+                          l10n?.optServicedApartment ?? 'Serviced Apartment'),
                     ],
                     onSelected: (v) => setState(() => _stayType = v),
                   ),
                   ListingEnumSelector<String>(
-                    label: 'Room Type',
+                    label: l10n?.roomTypeLabel ?? 'Room Type',
                     isRequired: true,
                     selectedValue: _roomType,
-                    options: const [
-                      ListingEnumOption('SINGLE', 'Single'),
-                      ListingEnumOption('DOUBLE', 'Double'),
-                      ListingEnumOption('SUITE', 'Suite'),
-                      ListingEnumOption('DELUXE', 'Deluxe'),
-                      ListingEnumOption('VILLA', 'Villa'),
+                    options: [
+                      ListingEnumOption('SINGLE', l10n?.optSingle ?? 'Single'),
+                      ListingEnumOption('DOUBLE', l10n?.optDouble ?? 'Double'),
+                      ListingEnumOption('SUITE', l10n?.optSuite ?? 'Suite'),
+                      ListingEnumOption('DELUXE', l10n?.optDeluxe ?? 'Deluxe'),
+                      ListingEnumOption('VILLA', l10n?.optVilla ?? 'Villa'),
                     ],
                     onSelected: (v) => setState(() => _roomType = v),
                   ),
                   ListingTextField(
                     controller: _titleController,
-                    label: 'Stay Title',
-                    hint: 'Ocean View Deluxe Suite at Sea Breeze Resort',
+                    label: l10n?.stayTitleLabel ?? 'Stay Title',
+                    hint: l10n?.stayTitleHint ??
+                        'Ocean View Deluxe Suite at Sea Breeze Resort',
                     isRequired: true,
-                    validator: (v) =>
-                        ListingFormHelpers.requiredMin(v, 'Title', 5),
+                    validator: (v) => ListingFormHelpers.requiredMin(
+                      v,
+                      l10n?.titleValidationField ?? 'Title',
+                      5,
+                      l10n: l10n,
+                    ),
                   ),
                   ListingTextField(
                     controller: _descriptionController,
-                    label: 'Description',
-                    hint: 'Describe the room, view, dining, and hospitality...',
+                    label: l10n?.descriptionLabel ?? 'Description',
+                    hint: l10n?.stayDescHint ??
+                        'Describe the room, view, dining, and hospitality...',
                     maxLines: 4,
                     isRequired: true,
-                    validator: (v) =>
-                        ListingFormHelpers.requiredMin(v, 'Description', 10),
+                    validator: (v) => ListingFormHelpers.requiredMin(
+                      v,
+                      l10n?.descriptionLabel ?? 'Description',
+                      10,
+                      l10n: l10n,
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 20),
 
               ListingSectionCard(
-                title: 'Rates & Booking Policy',
+                title: l10n?.ratesPolicySection ?? 'Rates & Booking Policy',
                 icon: Icons.payments_outlined,
                 children: [
                   ListingEnumSelector<String>(
-                    label: 'Pricing Unit',
+                    label: l10n?.pricingUnitLabel ?? 'Pricing Unit',
                     selectedValue: _priceUnit,
-                    options: const [
-                      ListingEnumOption('PER_NIGHT', 'Per Night'),
-                      ListingEnumOption('PER_DAY', 'Per Day'),
-                      ListingEnumOption('PER_MONTH', 'Per Month'),
+                    options: [
+                      ListingEnumOption(
+                          'PER_NIGHT', l10n?.optPerNight ?? 'Per Night'),
+                      ListingEnumOption(
+                          'PER_DAY', l10n?.optPerDay ?? 'Per Day'),
+                      ListingEnumOption(
+                          'PER_MONTH', l10n?.optPerMonth ?? 'Per Month'),
                     ],
                     onSelected: (v) => setState(() => _priceUnit = v),
                   ),
@@ -302,19 +317,22 @@ class _CreateStayScreenState extends ConsumerState<CreateStayScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _priceController,
-                          label: 'Rate (৳)',
+                          label: l10n?.rateLabel ?? 'Rate (৳)',
                           hint: '4500',
                           keyboardType: TextInputType.number,
                           isRequired: true,
-                          validator: (v) =>
-                              ListingFormHelpers.requiredNumber(v, 'Rate'),
+                          validator: (v) => ListingFormHelpers.requiredNumber(
+                            v,
+                            l10n?.rateLabel ?? 'Rate',
+                            l10n: l10n,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: ListingTextField(
                           controller: _originalPriceController,
-                          label: 'Original Price',
+                          label: l10n?.originalPriceLabel ?? 'Original Price',
                           hint: '5500',
                           keyboardType: TextInputType.number,
                         ),
@@ -326,7 +344,8 @@ class _CreateStayScreenState extends ConsumerState<CreateStayScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _extraGuestPriceController,
-                          label: 'Extra Guest Fee',
+                          label:
+                              l10n?.extraGuestFeeLabel ?? 'Extra Guest Fee',
                           hint: '800',
                           keyboardType: TextInputType.number,
                         ),
@@ -335,7 +354,8 @@ class _CreateStayScreenState extends ConsumerState<CreateStayScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _securityDepositController,
-                          label: 'Security Deposit',
+                          label:
+                              l10n?.securityDepositLabel ?? 'Security Deposit',
                           hint: '2000',
                           keyboardType: TextInputType.number,
                         ),
@@ -343,22 +363,26 @@ class _CreateStayScreenState extends ConsumerState<CreateStayScreen> {
                     ],
                   ),
                   ListingEnumSelector<String>(
-                    label: 'Cancellation Policy',
+                    label:
+                        l10n?.cancellationPolicyLabel ?? 'Cancellation Policy',
                     selectedValue: _cancellationPolicy,
-                    options: const [
-                      ListingEnumOption('FLEXIBLE', 'Flexible'),
-                      ListingEnumOption('MODERATE', 'Moderate'),
-                      ListingEnumOption('STRICT', 'Strict'),
+                    options: [
+                      ListingEnumOption(
+                          'FLEXIBLE', l10n?.optFlexible ?? 'Flexible'),
+                      ListingEnumOption(
+                          'MODERATE', l10n?.optModerate ?? 'Moderate'),
+                      ListingEnumOption('STRICT', l10n?.optStrict ?? 'Strict'),
                     ],
                     onSelected: (v) => setState(() => _cancellationPolicy = v),
                   ),
                   ListingSwitchTile(
-                    title: 'Instant Booking Enabled',
+                    title: l10n?.instantBookingEnabledLabel ??
+                        'Instant Booking Enabled',
                     value: _bookingEnabled,
                     onChanged: (v) => setState(() => _bookingEnabled = v),
                   ),
                   ListingSwitchTile(
-                    title: 'Price Negotiable',
+                    title: l10n?.priceNegotiableLabel ?? 'Price Negotiable',
                     value: _isNegotiable,
                     onChanged: (v) => setState(() => _isNegotiable = v),
                   ),
@@ -367,7 +391,8 @@ class _CreateStayScreenState extends ConsumerState<CreateStayScreen> {
               const SizedBox(height: 20),
 
               ListingSectionCard(
-                title: 'Guest Capacity & Timing',
+                title: l10n?.guestCapacityTimingSection ??
+                    'Guest Capacity & Timing',
                 icon: Icons.king_bed_outlined,
                 children: [
                   Row(
@@ -375,24 +400,30 @@ class _CreateStayScreenState extends ConsumerState<CreateStayScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _maxGuestsController,
-                          label: 'Max Guests',
+                          label: l10n?.maxGuestsLabel ?? 'Max Guests',
                           hint: '2',
                           keyboardType: TextInputType.number,
                           validator: (v) => ListingFormHelpers.requiredNumber(
-                              v, 'Max Guests',
-                              min: 1),
+                            v,
+                            l10n?.maxGuestsLabel ?? 'Max Guests',
+                            min: 1,
+                            l10n: l10n,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: ListingTextField(
                           controller: _bedCountController,
-                          label: 'Bed Count',
+                          label: l10n?.bedCountLabel ?? 'Bed Count',
                           hint: '1',
                           keyboardType: TextInputType.number,
                           validator: (v) => ListingFormHelpers.requiredNumber(
-                              v, 'Bed Count',
-                              min: 1),
+                            v,
+                            l10n?.bedCountLabel ?? 'Bed Count',
+                            min: 1,
+                            l10n: l10n,
+                          ),
                         ),
                       ),
                     ],
@@ -402,7 +433,7 @@ class _CreateStayScreenState extends ConsumerState<CreateStayScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _checkInController,
-                          label: 'Check-In Time',
+                          label: l10n?.checkInTimeLabel ?? 'Check-In Time',
                           hint: '14:00',
                         ),
                       ),
@@ -410,29 +441,30 @@ class _CreateStayScreenState extends ConsumerState<CreateStayScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _checkOutController,
-                          label: 'Check-Out Time',
+                          label: l10n?.checkOutTimeLabel ?? 'Check-Out Time',
                           hint: '11:00',
                         ),
                       ),
                     ],
                   ),
                   ListingSwitchTile(
-                    title: '24/7 Reception Desk',
+                    title: l10n?.reception24hLabel ?? '24/7 Reception Desk',
                     value: _reception24h,
                     onChanged: (v) => setState(() => _reception24h = v),
                   ),
                   ListingSwitchTile(
-                    title: 'Complimentary Breakfast',
+                    title:
+                        l10n?.freeBreakfastLabel ?? 'Complimentary Breakfast',
                     value: _freeBreakfast,
                     onChanged: (v) => setState(() => _freeBreakfast = v),
                   ),
                   ListingSwitchTile(
-                    title: 'Children Allowed',
+                    title: l10n?.childrenAllowedLabel ?? 'Children Allowed',
                     value: _childrenAllowed,
                     onChanged: (v) => setState(() => _childrenAllowed = v),
                   ),
                   ListingSwitchTile(
-                    title: 'Pets Allowed',
+                    title: l10n?.petsAllowedLabel ?? 'Pets Allowed',
                     value: _petsAllowed,
                     onChanged: (v) => setState(() => _petsAllowed = v),
                   ),
@@ -441,6 +473,7 @@ class _CreateStayScreenState extends ConsumerState<CreateStayScreen> {
               const SizedBox(height: 20),
 
               ListingFormHelpers.buildLocationSection(
+                context,
                 addressController: _addressController,
                 areaController: _areaController,
                 cityController: _cityController,
@@ -450,6 +483,7 @@ class _CreateStayScreenState extends ConsumerState<CreateStayScreen> {
               const SizedBox(height: 20),
 
               ListingFormHelpers.buildContactSection(
+                context,
                 phoneController: _phoneController,
                 emailController: _emailController,
                 videoUrlController: _videoUrlController,
@@ -458,11 +492,12 @@ class _CreateStayScreenState extends ConsumerState<CreateStayScreen> {
               const SizedBox(height: 20),
 
               ListingSectionCard(
-                title: 'Amenities, Rules & Nearby',
+                title: l10n?.amenitiesRulesNearbySection ??
+                    'Amenities, Rules & Nearby',
                 icon: Icons.checklist_rounded,
                 children: [
                   ListingTagsSelector(
-                    label: 'Amenities',
+                    label: l10n?.amenitiesLabel ?? 'Amenities',
                     presets: const [
                       'Free WiFi',
                       'Air Conditioning',
@@ -476,7 +511,7 @@ class _CreateStayScreenState extends ConsumerState<CreateStayScreen> {
                     onChanged: (list) => setState(() => _amenities = list),
                   ),
                   ListingTagsSelector(
-                    label: 'Stay Rules',
+                    label: l10n?.stayRulesLabel ?? 'Stay Rules',
                     presets: const [
                       'NID / Passport Required at Check-in',
                       'No Smoking Indoors',
@@ -486,7 +521,8 @@ class _CreateStayScreenState extends ConsumerState<CreateStayScreen> {
                     onChanged: (list) => setState(() => _rules = list),
                   ),
                   ListingTagsSelector(
-                    label: 'Nearby Attractions',
+                    label:
+                        l10n?.nearbyAttractionsLabel ?? 'Nearby Attractions',
                     presets: const [
                       'Beach',
                       'Airport',

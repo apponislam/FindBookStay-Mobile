@@ -310,59 +310,78 @@ class _CreateHomeScreenState extends ConsumerState<CreateHomeScreen> {
               const SizedBox(height: 20),
 
               ListingSectionCard(
-                title: 'Rental Category & Details',
+                title: l10n?.homeCategorySection ?? 'Rental Category & Details',
                 icon: Icons.home_work_rounded,
                 children: [
                   ListingEnumSelector<String>(
-                    label: 'Space Type',
+                    label: l10n?.spaceTypeLabel ?? 'Space Type',
                     isRequired: true,
                     selectedValue: _subCategory,
-                    options: const [
-                      ListingEnumOption('FAMILY_FLAT', 'Family Flat'),
-                      ListingEnumOption('BACHELOR_SEAT', 'Bachelor Seat'),
-                      ListingEnumOption('SINGLE_ROOM', 'Single Room'),
-                      ListingEnumOption('SUBLET', 'Sublet'),
-                      ListingEnumOption('STUDIO_APARTMENT', 'Studio'),
-                      ListingEnumOption('HOSTEL', 'Hostel'),
+                    options: [
+                      ListingEnumOption(
+                          'FAMILY_FLAT', l10n?.optFamilyFlat ?? 'Family Flat'),
+                      ListingEnumOption('BACHELOR_SEAT',
+                          l10n?.optBachelorSeat ?? 'Bachelor Seat'),
+                      ListingEnumOption(
+                          'SINGLE_ROOM', l10n?.optSingleRoom ?? 'Single Room'),
+                      ListingEnumOption('SUBLET', l10n?.optSublet ?? 'Sublet'),
+                      ListingEnumOption(
+                          'STUDIO_APARTMENT', l10n?.optStudio ?? 'Studio'),
+                      ListingEnumOption('HOSTEL', l10n?.optHostel ?? 'Hostel'),
                     ],
                     onSelected: (v) => setState(() => _subCategory = v),
                   ),
                   ListingEnumSelector<String>(
-                    label: 'Preferred Tenant',
+                    label: l10n?.preferredTenantLabel ?? 'Preferred Tenant',
                     selectedValue: _targetTenant,
-                    options: const [
-                      ListingEnumOption('ANY', 'Anyone'),
-                      ListingEnumOption('FAMILY', 'Family'),
-                      ListingEnumOption('BACHELOR_MALE', 'Bachelor (Male)'),
-                      ListingEnumOption('BACHELOR_FEMALE', 'Bachelor (Female)'),
-                      ListingEnumOption('STUDENT', 'Student'),
-                      ListingEnumOption('JOB_HOLDER', 'Job Holder'),
+                    options: [
+                      ListingEnumOption('ANY', l10n?.optAnyone ?? 'Anyone'),
+                      ListingEnumOption('FAMILY', l10n?.optFamily ?? 'Family'),
+                      ListingEnumOption('BACHELOR_MALE',
+                          l10n?.optBachelorMale ?? 'Bachelor (Male)'),
+                      ListingEnumOption('BACHELOR_FEMALE',
+                          l10n?.optBachelorFemale ?? 'Bachelor (Female)'),
+                      ListingEnumOption(
+                          'STUDENT', l10n?.optStudent ?? 'Student'),
+                      ListingEnumOption(
+                          'JOB_HOLDER', l10n?.optJobHolder ?? 'Job Holder'),
                     ],
                     onSelected: (v) => setState(() => _targetTenant = v),
                   ),
                   ListingTextField(
                     controller: _titleController,
-                    label: 'Listing Title',
-                    hint: 'Spacious 3 Bed Family Flat in Banani',
+                    label: l10n?.listingTitleLabel ?? 'Listing Title',
+                    hint: l10n?.homeTitleHint ??
+                        'Spacious 3 Bed Family Flat in Banani',
                     isRequired: true,
-                    validator: (v) =>
-                        ListingFormHelpers.requiredMin(v, 'Title', 5),
+                    validator: (v) => ListingFormHelpers.requiredMin(
+                      v,
+                      l10n?.titleValidationField ?? 'Title',
+                      5,
+                      l10n: l10n,
+                    ),
                   ),
                   ListingTextField(
                     controller: _descriptionController,
-                    label: 'Description',
-                    hint: 'Describe the flat, surroundings, and highlights...',
+                    label: l10n?.descriptionLabel ?? 'Description',
+                    hint: l10n?.homeDescHint ??
+                        'Describe the flat, surroundings, and highlights...',
                     maxLines: 4,
                     isRequired: true,
-                    validator: (v) =>
-                        ListingFormHelpers.requiredMin(v, 'Description', 10),
+                    validator: (v) => ListingFormHelpers.requiredMin(
+                      v,
+                      l10n?.descriptionLabel ?? 'Description',
+                      10,
+                      l10n: l10n,
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 20),
 
               ListingSectionCard(
-                title: 'Monthly Rent & Charges (BDT)',
+                title: l10n?.monthlyRentChargesSection ??
+                    'Monthly Rent & Charges (BDT)',
                 icon: Icons.payments_outlined,
                 children: [
                   Row(
@@ -370,19 +389,22 @@ class _CreateHomeScreenState extends ConsumerState<CreateHomeScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _priceController,
-                          label: 'Monthly Rent (৳)',
+                          label: l10n?.monthlyRentLabel ?? 'Monthly Rent (৳)',
                           hint: '25000',
                           keyboardType: TextInputType.number,
                           isRequired: true,
                           validator: (v) => ListingFormHelpers.requiredNumber(
-                              v, 'Monthly Rent'),
+                            v,
+                            l10n?.monthlyRentLabel ?? 'Monthly Rent',
+                            l10n: l10n,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: ListingTextField(
                           controller: _originalPriceController,
-                          label: 'Original Price',
+                          label: l10n?.originalPriceLabel ?? 'Original Price',
                           hint: '28000',
                           keyboardType: TextInputType.number,
                         ),
@@ -394,7 +416,7 @@ class _CreateHomeScreenState extends ConsumerState<CreateHomeScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _serviceChargeController,
-                          label: 'Service Charge',
+                          label: l10n?.serviceChargeLabel ?? 'Service Charge',
                           hint: '2500',
                           keyboardType: TextInputType.number,
                         ),
@@ -403,7 +425,8 @@ class _CreateHomeScreenState extends ConsumerState<CreateHomeScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _securityDepositController,
-                          label: 'Security Deposit',
+                          label:
+                              l10n?.securityDepositLabel ?? 'Security Deposit',
                           hint: '50000',
                           keyboardType: TextInputType.number,
                         ),
@@ -412,12 +435,12 @@ class _CreateHomeScreenState extends ConsumerState<CreateHomeScreen> {
                   ),
                   ListingTextField(
                     controller: _advanceMonthsController,
-                    label: 'Advance Months',
+                    label: l10n?.advanceMonthsLabel ?? 'Advance Months',
                     hint: '2',
                     keyboardType: TextInputType.number,
                   ),
                   ListingSwitchTile(
-                    title: 'Rent Negotiable',
+                    title: l10n?.rentNegotiableLabel ?? 'Rent Negotiable',
                     value: _isNegotiable,
                     onChanged: (v) => setState(() => _isNegotiable = v),
                   ),
@@ -426,7 +449,7 @@ class _CreateHomeScreenState extends ConsumerState<CreateHomeScreen> {
               const SizedBox(height: 20),
 
               ListingSectionCard(
-                title: 'Specifications & Facilities',
+                title: l10n?.homeSpecsSection ?? 'Specifications & Facilities',
                 icon: Icons.bed_outlined,
                 children: [
                   Row(
@@ -434,7 +457,7 @@ class _CreateHomeScreenState extends ConsumerState<CreateHomeScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _bedroomsController,
-                          label: 'Bedrooms',
+                          label: l10n?.bedroomsLabel ?? 'Bedrooms',
                           hint: '2',
                           keyboardType: TextInputType.number,
                         ),
@@ -443,7 +466,7 @@ class _CreateHomeScreenState extends ConsumerState<CreateHomeScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _bathroomsController,
-                          label: 'Bathrooms',
+                          label: l10n?.bathroomsLabel ?? 'Bathrooms',
                           hint: '2',
                           keyboardType: TextInputType.number,
                         ),
@@ -455,7 +478,7 @@ class _CreateHomeScreenState extends ConsumerState<CreateHomeScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _sizeSqFtController,
-                          label: 'Size (Sq Ft)',
+                          label: l10n?.sizeSqFtLabel ?? 'Size (Sq Ft)',
                           hint: '1350',
                           keyboardType: TextInputType.number,
                         ),
@@ -464,7 +487,7 @@ class _CreateHomeScreenState extends ConsumerState<CreateHomeScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _balconiesController,
-                          label: 'Balconies',
+                          label: l10n?.balconiesLabel ?? 'Balconies',
                           hint: '1',
                           keyboardType: TextInputType.number,
                         ),
@@ -476,7 +499,7 @@ class _CreateHomeScreenState extends ConsumerState<CreateHomeScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _floorLevelController,
-                          label: 'Floor Level',
+                          label: l10n?.floorLevelLabel ?? 'Floor Level',
                           hint: '4',
                           keyboardType: TextInputType.number,
                         ),
@@ -485,7 +508,7 @@ class _CreateHomeScreenState extends ConsumerState<CreateHomeScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _totalFloorsController,
-                          label: 'Total Floors',
+                          label: l10n?.totalFloorsLabel ?? 'Total Floors',
                           hint: '9',
                           keyboardType: TextInputType.number,
                         ),
@@ -499,7 +522,7 @@ class _CreateHomeScreenState extends ConsumerState<CreateHomeScreen> {
                         Expanded(
                           child: ListingTextField(
                             controller: _totalSeatsController,
-                            label: 'Total Seats',
+                            label: l10n?.totalSeatsLabel ?? 'Total Seats',
                             hint: '4',
                             keyboardType: TextInputType.number,
                           ),
@@ -508,7 +531,8 @@ class _CreateHomeScreenState extends ConsumerState<CreateHomeScreen> {
                         Expanded(
                           child: ListingTextField(
                             controller: _availableSeatsController,
-                            label: 'Available Seats',
+                            label:
+                                l10n?.availableSeatsLabel ?? 'Available Seats',
                             hint: '2',
                             keyboardType: TextInputType.number,
                           ),
@@ -516,99 +540,107 @@ class _CreateHomeScreenState extends ConsumerState<CreateHomeScreen> {
                       ],
                     ),
                   ListingEnumSelector<String>(
-                    label: 'Parking',
+                    label: l10n?.parkingLabel ?? 'Parking',
                     selectedValue: _parkingType,
-                    options: const [
-                      ListingEnumOption('NONE', 'None'),
-                      ListingEnumOption('BIKE', 'Bike'),
-                      ListingEnumOption('CAR', 'Car'),
-                      ListingEnumOption('BOTH', 'Bike & Car'),
+                    options: [
+                      ListingEnumOption('NONE', l10n?.optNone ?? 'None'),
+                      ListingEnumOption('BIKE', l10n?.optBike ?? 'Bike'),
+                      ListingEnumOption('CAR', l10n?.optCar ?? 'Car'),
+                      ListingEnumOption(
+                          'BOTH', l10n?.optBikeAndCar ?? 'Bike & Car'),
                     ],
                     onSelected: (v) => setState(() => _parkingType = v),
                   ),
                   ListingEnumSelector<String>(
-                    label: 'Gas Supply',
+                    label: l10n?.gasSupplyLabel ?? 'Gas Supply',
                     selectedValue: _gasType,
-                    options: const [
-                      ListingEnumOption('LINE_GAS', 'Line Gas'),
-                      ListingEnumOption('CYLINDER', 'Cylinder'),
-                      ListingEnumOption('NONE', 'None'),
+                    options: [
+                      ListingEnumOption(
+                          'LINE_GAS', l10n?.optLineGas ?? 'Line Gas'),
+                      ListingEnumOption(
+                          'CYLINDER', l10n?.optCylinder ?? 'Cylinder'),
+                      ListingEnumOption('NONE', l10n?.optNone ?? 'None'),
                     ],
                     onSelected: (v) => setState(() => _gasType = v),
                   ),
                   ListingEnumSelector<String>(
-                    label: 'Electricity Meter',
+                    label: l10n?.electricityMeterLabel ?? 'Electricity Meter',
                     selectedValue: _electricityType,
-                    options: const [
-                      ListingEnumOption('PREPAID', 'Prepaid'),
-                      ListingEnumOption('POSTPAID', 'Postpaid'),
-                      ListingEnumOption('INCLUDED', 'Included'),
+                    options: [
+                      ListingEnumOption(
+                          'PREPAID', l10n?.optPrepaid ?? 'Prepaid'),
+                      ListingEnumOption(
+                          'POSTPAID', l10n?.optPostpaid ?? 'Postpaid'),
+                      ListingEnumOption(
+                          'INCLUDED', l10n?.optIncluded ?? 'Included'),
                     ],
                     onSelected: (v) => setState(() => _electricityType = v),
                   ),
                   ListingSwitchTile(
-                    title: 'Property Owner',
-                    subtitle: 'Posting directly as owner',
+                    title: l10n?.propertyOwnerLabel ?? 'Property Owner',
+                    subtitle: l10n?.postingDirectlyAsOwner ??
+                        'Posting directly as owner',
                     value: _isOwner,
                     onChanged: (v) => setState(() => _isOwner = v),
                   ),
                   ListingSwitchTile(
-                    title: 'Furnished',
+                    title: l10n?.furnishedLabel ?? 'Furnished',
                     value: _isFurnished,
                     onChanged: (v) => setState(() => _isFurnished = v),
                   ),
                   ListingSwitchTile(
-                    title: 'Attached Bath',
+                    title: l10n?.attachedBathLabel ?? 'Attached Bath',
                     value: _attachedBath,
                     onChanged: (v) => setState(() => _attachedBath = v),
                   ),
                   ListingSwitchTile(
-                    title: 'Lift / Elevator',
+                    title: l10n?.liftElevatorLabel ?? 'Lift / Elevator',
                     value: _hasLift,
                     onChanged: (v) => setState(() => _hasLift = v),
                   ),
                   ListingSwitchTile(
-                    title: 'Generator Backup',
+                    title: l10n?.generatorBackupLabel ?? 'Generator Backup',
                     value: _hasGenerator,
                     onChanged: (v) => setState(() => _hasGenerator = v),
                   ),
                   ListingSwitchTile(
-                    title: 'CCTV Surveillance',
+                    title: l10n?.cctvSurveillanceLabel ?? 'CCTV Surveillance',
                     value: _hasCCTV,
                     onChanged: (v) => setState(() => _hasCCTV = v),
                   ),
                   ListingSwitchTile(
-                    title: 'Security Guard',
+                    title: l10n?.securityGuardLabel ?? 'Security Guard',
                     value: _hasSecurityGuard,
                     onChanged: (v) => setState(() => _hasSecurityGuard = v),
                   ),
                   ListingSwitchTile(
-                    title: 'Meal System Available',
+                    title:
+                        l10n?.mealSystemLabel ?? 'Meal System Available',
                     value: _mealSystemAvailable,
                     onChanged: (v) => setState(() => _mealSystemAvailable = v),
                   ),
                   ListingSwitchTile(
-                    title: 'Water Bill Included',
+                    title: l10n?.waterBillIncludedLabel ?? 'Water Bill Included',
                     value: _waterBillIncluded,
                     onChanged: (v) => setState(() => _waterBillIncluded = v),
                   ),
                   ListingSwitchTile(
-                    title: 'Gas Bill Included',
+                    title: l10n?.gasBillIncludedLabel ?? 'Gas Bill Included',
                     value: _gasBillIncluded,
                     onChanged: (v) => setState(() => _gasBillIncluded = v),
                   ),
                   ListingSwitchTile(
-                    title: 'Internet Included',
+                    title: l10n?.internetIncludedLabel ?? 'Internet Included',
                     value: _internetIncluded,
                     onChanged: (v) => setState(() => _internetIncluded = v),
                   ),
                   ListingSwitchTile(
-                    title: 'Pets Allowed',
+                    title: l10n?.petsAllowedLabel ?? 'Pets Allowed',
                     value: _petsAllowed,
                     onChanged: (v) => setState(() => _petsAllowed = v),
                   ),
                   ListingSwitchTile(
-                    title: 'Smoking Allowed',
+                    title: l10n?.smokingAllowedLabel ?? 'Smoking Allowed',
                     value: _smokingAllowed,
                     onChanged: (v) => setState(() => _smokingAllowed = v),
                   ),
@@ -617,7 +649,7 @@ class _CreateHomeScreenState extends ConsumerState<CreateHomeScreen> {
               const SizedBox(height: 20),
 
               ListingSectionCard(
-                title: 'Lease & Availability',
+                title: l10n?.leaseAvailabilitySection ?? 'Lease & Availability',
                 icon: Icons.event_available_rounded,
                 children: [
                   GestureDetector(
@@ -650,8 +682,12 @@ class _CreateHomeScreenState extends ConsumerState<CreateHomeScreen> {
                           Expanded(
                             child: Text(
                               _availableFrom != null
-                                  ? 'Available from: ${AppFormatters.formatDate(_availableFrom!)}'
-                                  : 'Available From Date (Optional)',
+                                  ? (l10n?.availableFromWithDate(
+                                          AppFormatters.formatDate(
+                                              _availableFrom!)) ??
+                                      'Available from: ${AppFormatters.formatDate(_availableFrom!)}')
+                                  : (l10n?.availableFromOptional ??
+                                      'Available From Date (Optional)'),
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w600,
@@ -668,7 +704,8 @@ class _CreateHomeScreenState extends ConsumerState<CreateHomeScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _minLeaseMonthsController,
-                          label: 'Min Lease (Months)',
+                          label: l10n?.minLeaseMonthsLabel ??
+                              'Min Lease (Months)',
                           hint: '6',
                           keyboardType: TextInputType.number,
                         ),
@@ -677,7 +714,8 @@ class _CreateHomeScreenState extends ConsumerState<CreateHomeScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _noticePeriodMonthsController,
-                          label: 'Notice Period (Months)',
+                          label: l10n?.noticePeriodMonthsLabel ??
+                              'Notice Period (Months)',
                           hint: '1',
                           keyboardType: TextInputType.number,
                         ),
@@ -686,14 +724,17 @@ class _CreateHomeScreenState extends ConsumerState<CreateHomeScreen> {
                   ),
                   ListingTextField(
                     controller: _viewingTimeController,
-                    label: 'Preferred Viewing Time',
-                    hint: '4:00 PM - 7:00 PM',
+                    label: l10n?.preferredViewingTimeLabel ??
+                        'Preferred Viewing Time',
+                    hint:
+                        l10n?.preferredViewingTimeHint ?? '4:00 PM - 7:00 PM',
                   ),
                 ],
               ),
               const SizedBox(height: 20),
 
               ListingFormHelpers.buildLocationSection(
+                context,
                 addressController: _addressController,
                 areaController: _areaController,
                 cityController: _cityController,
@@ -705,6 +746,7 @@ class _CreateHomeScreenState extends ConsumerState<CreateHomeScreen> {
               const SizedBox(height: 20),
 
               ListingFormHelpers.buildContactSection(
+                context,
                 phoneController: _phoneController,
                 whatsappController: _whatsappController,
                 emailController: _emailController,
@@ -713,11 +755,12 @@ class _CreateHomeScreenState extends ConsumerState<CreateHomeScreen> {
               const SizedBox(height: 20),
 
               ListingSectionCard(
-                title: 'Amenities, Rules & Nearby',
+                title: l10n?.amenitiesRulesNearbySection ??
+                    'Amenities, Rules & Nearby',
                 icon: Icons.checklist_rounded,
                 children: [
                   ListingTagsSelector(
-                    label: 'Amenities',
+                    label: l10n?.amenitiesLabel ?? 'Amenities',
                     presets: const [
                       'WiFi',
                       'AC',
@@ -732,7 +775,7 @@ class _CreateHomeScreenState extends ConsumerState<CreateHomeScreen> {
                     onChanged: (list) => setState(() => _amenities = list),
                   ),
                   ListingTagsSelector(
-                    label: 'House Rules',
+                    label: l10n?.houseRulesLabel ?? 'House Rules',
                     presets: const [
                       'No Loud Music After 11 PM',
                       'ID Verification Required',
@@ -742,7 +785,7 @@ class _CreateHomeScreenState extends ConsumerState<CreateHomeScreen> {
                     onChanged: (list) => setState(() => _rules = list),
                   ),
                   ListingTagsSelector(
-                    label: 'Nearby Places',
+                    label: l10n?.nearbyPlacesLabel ?? 'Nearby Places',
                     presets: const [
                       'Metro Station',
                       'Bus Stand',

@@ -156,7 +156,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get notificationsSubtitle => 'বুকিং সতর্কতা, মালিকের বার্তা';
 
   @override
-  String get languageAndCurrency => 'ভাষা ও মুদ্রা';
+  String get languageAndCurrency => 'ভাষা';
 
   @override
   String get selectLanguage => 'ভাষা নির্বাচন করুন';
@@ -758,4 +758,820 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get submitListing => 'লিস্টিং প্রকাশ করুন';
+
+  @override
+  String get photosAndMediaSection => 'ছবি ও মিডিয়া';
+
+  @override
+  String get coverPhotoLabel => 'কভার ছবি';
+
+  @override
+  String get tapToUploadCover => 'কভার ছবি আপলোড করতে ট্যাপ করুন';
+
+  @override
+  String get optimizedOnUpload => 'আপলোডের সময় স্বয়ংক্রিয়ভাবে অপ্টিমাইজ হবে';
+
+  @override
+  String galleryPhotosCount(int count) {
+    return 'গ্যালারি ছবি ($count/১৫)';
+  }
+
+  @override
+  String get addPhotosBtn => 'ছবি যোগ করুন';
+
+  @override
+  String get takeAPhoto => 'ছবি তুলুন';
+
+  @override
+  String get addCustomItemHint => 'নিজস্ব আইটেম যোগ করুন...';
+
+  @override
+  String get addBtn => 'যোগ করুন';
+
+  @override
+  String get locationSection => 'অবস্থান';
+
+  @override
+  String get streetAddressLabel => 'রাস্তার ঠিকানা';
+
+  @override
+  String get streetAddressHint => 'বাড়ি ১২, রোড ৪, ব্লক বি';
+
+  @override
+  String get areaNeighborhoodLabel => 'এলাকা / মহল্লা';
+
+  @override
+  String get areaHint => 'বনানী';
+
+  @override
+  String get cityLabel => 'শহর';
+
+  @override
+  String get cityHint => 'ঢাকা';
+
+  @override
+  String get districtLabel => 'জেলা';
+
+  @override
+  String get stateDivisionLabel => 'বিভাগ / প্রদেশ';
+
+  @override
+  String get zipCodeLabel => 'জিপ কোড';
+
+  @override
+  String get divisionLabel => 'বিভাগ';
+
+  @override
+  String get divisionHint => 'ঢাকা বিভাগ';
+
+  @override
+  String get contactMediaLinksSection => 'যোগাযোগ ও মিডিয়া লিংক';
+
+  @override
+  String get contactPhoneLabel => 'যোগাযোগের ফোন';
+
+  @override
+  String get whatsappOptionalLabel => 'হোয়াটসঅ্যাপ নম্বর (ঐচ্ছিক)';
+
+  @override
+  String get contactEmailOptionalLabel => 'যোগাযোগের ইমেইল (ঐচ্ছিক)';
+
+  @override
+  String get videoUrlOptionalLabel => 'ভিডিও লিংক (ঐচ্ছিক)';
+
+  @override
+  String get virtualTourOptionalLabel => 'ভার্চুয়াল ট্যুর লিংক (ঐচ্ছিক)';
+
+  @override
+  String fieldIsRequired(String field) {
+    return '$field আবশ্যক।';
+  }
+
+  @override
+  String fieldMinLength(String field, int min) {
+    return '$field কমপক্ষে $min অক্ষরের হতে হবে।';
+  }
+
+  @override
+  String fieldValidNumber(String field) {
+    return '$field-এর জন্য সঠিক সংখ্যা লিখুন।';
+  }
+
+  @override
+  String fieldMinValue(String field, String min) {
+    return '$field কমপক্ষে $min হতে হবে।';
+  }
+
+  @override
+  String get contactPhoneRequired => 'যোগাযোগের ফোন নম্বর আবশ্যক।';
+
+  @override
+  String get contactPhoneMinLength =>
+      'যোগাযোগের ফোন নম্বর কমপক্ষে ১১ অক্ষরের হতে হবে।';
+
+  @override
+  String get validEmailError => 'সঠিক ইমেইল ঠিকানা লিখুন।';
+
+  @override
+  String get validUrlError => 'সঠিক URL লিখুন (যেমন https://...)';
+
+  @override
+  String get fixHighlightedFields =>
+      'অনুগ্রহ করে চিহ্নিত আবশ্যক ঘরগুলো ঠিক করুন।';
+
+  @override
+  String get submitListingFailed =>
+      'লিস্টিং জমা দিতে ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।';
+
+  @override
+  String get descriptionLabel => 'বিবরণ';
+
+  @override
+  String get titleValidationField => 'শিরোনাম';
+
+  @override
+  String get addressValidationField => 'ঠিকানা';
+
+  @override
+  String get areaValidationField => 'এলাকা';
+
+  @override
+  String get cityValidationField => 'শহর';
+
+  @override
+  String get originalPriceLabel => 'আসল মূল্য';
+
+  @override
+  String get securityDepositLabel => 'সিকিউরিটি ডিপোজিট';
+
+  @override
+  String get bedroomsLabel => 'শোবার ঘর';
+
+  @override
+  String get bathroomsLabel => 'বাথরুম';
+
+  @override
+  String get balconiesLabel => 'বারান্দা';
+
+  @override
+  String get priceNegotiableLabel => 'মূল্য আলোচনা সাপেক্ষ';
+
+  @override
+  String get petsAllowedLabel => 'পোষা প্রাণী অনুমোদিত';
+
+  @override
+  String get amenitiesLabel => 'সুযোগ-সুবিধা';
+
+  @override
+  String get amenitiesRulesNearbySection =>
+      'সুযোগ-সুবিধা, নিয়ম ও আশেপাশের স্থান';
+
+  @override
+  String get nearbyPlacesLabel => 'আশেপাশের স্থান';
+
+  @override
+  String get nearbyLandmarksLabel => 'আশেপাশের পরিচিত স্থান';
+
+  @override
+  String get homeCategorySection => 'ভাড়ার ধরন ও বিবরণ';
+
+  @override
+  String get spaceTypeLabel => 'বাসার ধরন';
+
+  @override
+  String get optFamilyFlat => 'ফ্যামিলি ফ্ল্যাট';
+
+  @override
+  String get optBachelorSeat => 'ব্যাচেলর সিট';
+
+  @override
+  String get optSingleRoom => 'সিঙ্গেল রুম';
+
+  @override
+  String get optSublet => 'সাবলেট';
+
+  @override
+  String get optStudio => 'স্টুডিও';
+
+  @override
+  String get optHostel => 'হোস্টেল';
+
+  @override
+  String get preferredTenantLabel => 'পছন্দের ভাড়াটিয়া';
+
+  @override
+  String get optAnyone => 'যেকোনো';
+
+  @override
+  String get optFamily => 'পরিবার';
+
+  @override
+  String get optBachelor => 'ব্যাচেলর';
+
+  @override
+  String get optBachelorMale => 'পুরুষ ব্যাচেলর';
+
+  @override
+  String get optBachelorFemale => 'মহিলা ব্যাচেলর';
+
+  @override
+  String get optJobHolder => 'চাকরিজীবী';
+
+  @override
+  String get optStudent => 'শিক্ষার্থী';
+
+  @override
+  String get optFemaleOnly => 'শুধুমাত্র মহিলা';
+
+  @override
+  String get listingTitleLabel => 'লিস্টিং শিরোনাম';
+
+  @override
+  String get homeTitleHint => 'বনানীতে ৩ বেডের প্রশস্ত ফ্যামিলি ফ্ল্যাট';
+
+  @override
+  String get homeDescHint =>
+      'ফ্ল্যাট, আশেপাশের পরিবেশ ও বিশেষ বৈশিষ্ট্য লিখুন...';
+
+  @override
+  String get monthlyRentChargesSection => 'মাসিক ভাড়া ও চার্জ (টাকা)';
+
+  @override
+  String get monthlyRentLabel => 'মাসিক ভাড়া (৳)';
+
+  @override
+  String get serviceChargeLabel => 'সার্ভিস চার্জ';
+
+  @override
+  String get advanceMonthsLabel => 'অগ্রিম মাস';
+
+  @override
+  String get rentNegotiableLabel => 'ভাড়া আলোচনা সাপেক্ষ';
+
+  @override
+  String get homeSpecsSection => 'বিবরণ ও সুবিধাসমূহ';
+
+  @override
+  String get sizeSqFtLabel => 'আয়তন (বর্গফুট)';
+
+  @override
+  String get floorLevelLabel => 'তলা';
+
+  @override
+  String get totalFloorsLabel => 'মোট তলা';
+
+  @override
+  String get totalSeatsLabel => 'মোট সিট';
+
+  @override
+  String get availableSeatsLabel => 'ফাঁকা সিট';
+
+  @override
+  String get parkingLabel => 'পার্কিং';
+
+  @override
+  String get optNone => 'নেই';
+
+  @override
+  String get optBike => 'বাইক';
+
+  @override
+  String get optCar => 'গাড়ি';
+
+  @override
+  String get optBikeAndCar => 'বাইক ও গাড়ি';
+
+  @override
+  String get gasSupplyLabel => 'গ্যাস সংযোগ';
+
+  @override
+  String get optLineGas => 'লাইন গ্যাস';
+
+  @override
+  String get optCylinder => 'সিলিন্ডার';
+
+  @override
+  String get electricityMeterLabel => 'বিদ্যুৎ মিটার';
+
+  @override
+  String get optPrepaid => 'প্রিপেইড';
+
+  @override
+  String get optPostpaid => 'পোস্টপেইড';
+
+  @override
+  String get optIncluded => 'অন্তর্ভুক্ত';
+
+  @override
+  String get propertyOwnerLabel => 'বাড়ির মালিক';
+
+  @override
+  String get postingDirectlyAsOwner => 'সরাসরি মালিক হিসেবে পোস্ট করা হচ্ছে';
+
+  @override
+  String get furnishedLabel => 'ফার্নিশড';
+
+  @override
+  String get attachedBathLabel => 'সংযুক্ত বাথরুম';
+
+  @override
+  String get liftElevatorLabel => 'লিফট সুবিধা';
+
+  @override
+  String get generatorBackupLabel => 'জেনারেটর ব্যাকআপ';
+
+  @override
+  String get cctvSurveillanceLabel => 'সিসিটিভি নিরাপত্তা';
+
+  @override
+  String get securityGuardLabel => 'নিরাপত্তা প্রহরী';
+
+  @override
+  String get mealSystemLabel => 'মিল ব্যবস্থা আছে';
+
+  @override
+  String get waterBillIncludedLabel => 'পানির বিল অন্তর্ভুক্ত';
+
+  @override
+  String get gasBillIncludedLabel => 'গ্যাস বিল অন্তর্ভুক্ত';
+
+  @override
+  String get internetIncludedLabel => 'ইন্টারনেট অন্তর্ভুক্ত';
+
+  @override
+  String get smokingAllowedLabel => 'ধূমপান অনুমোদিত';
+
+  @override
+  String get leaseAvailabilitySection => 'লিজ ও প্রাপ্যতা';
+
+  @override
+  String availableFromWithDate(String date) {
+    return 'ভাড়া শুরু: $date';
+  }
+
+  @override
+  String get availableFromOptional => 'ভাড়া শুরুর তারিখ (ঐচ্ছিক)';
+
+  @override
+  String get minLeaseMonthsLabel => 'সর্বনিম্ন চুক্তি (মাস)';
+
+  @override
+  String get noticePeriodMonthsLabel => 'নোটিশ পিরিয়ড (মাস)';
+
+  @override
+  String get preferredViewingTimeLabel => 'দেখার সুবিধাজনক সময়';
+
+  @override
+  String get preferredViewingTimeHint => 'বিকাল ৪:০০ - সন্ধ্যা ৭:০০';
+
+  @override
+  String get houseRulesLabel => 'বাসার নিয়মাবলী';
+
+  @override
+  String get stayCategorySection => 'স্টে-এর ধরন ও বিবরণ';
+
+  @override
+  String get stayCategoryLabel => 'স্টে ক্যাটাগরি';
+
+  @override
+  String get optHotel => 'হোটেল';
+
+  @override
+  String get optResort => 'রিসোর্ট';
+
+  @override
+  String get optGuestHouse => 'গেস্ট হাউস';
+
+  @override
+  String get optHolidayHome => 'হলিডে হোম';
+
+  @override
+  String get optServicedApartment => 'সার্ভিসড অ্যাপার্টমেন্ট';
+
+  @override
+  String get roomTypeLabel => 'রুমের ধরন';
+
+  @override
+  String get optSingle => 'সিঙ্গেল';
+
+  @override
+  String get optDouble => 'ডাবল';
+
+  @override
+  String get optSuite => 'স্যুট';
+
+  @override
+  String get optDeluxe => 'ডিলাক্স';
+
+  @override
+  String get optVilla => 'ভিলা';
+
+  @override
+  String get stayTitleLabel => 'স্টে শিরোনাম';
+
+  @override
+  String get stayTitleHint => 'সি ব্রিজ রিসোর্টে ওশান ভিউ ডিলাক্স স্যুট';
+
+  @override
+  String get stayDescHint => 'রুম, ভিউ, ডাইনিং ও আতিথেয়তার বিবরণ লিখুন...';
+
+  @override
+  String get ratesPolicySection => 'ভাড়ার হার ও বুকিং নীতি';
+
+  @override
+  String get pricingUnitLabel => 'ভাড়ার একক';
+
+  @override
+  String get optPerNight => 'প্রতি রাত';
+
+  @override
+  String get optPerDay => 'প্রতি দিন';
+
+  @override
+  String get optPerMonth => 'প্রতি মাস';
+
+  @override
+  String get rateLabel => 'ভাড়া (৳)';
+
+  @override
+  String get extraGuestFeeLabel => 'অতিরিক্ত অতিথির ফি';
+
+  @override
+  String get cancellationPolicyLabel => 'বাতিলকরণ নীতি';
+
+  @override
+  String get optFlexible => 'নমনীয়';
+
+  @override
+  String get optModerate => 'মাঝারি';
+
+  @override
+  String get optStrict => 'কঠোর';
+
+  @override
+  String get instantBookingEnabledLabel => 'তাৎক্ষণিক বুকিং চালু';
+
+  @override
+  String get guestCapacityTimingSection => 'অতিথি ধারণক্ষমতা ও সময়';
+
+  @override
+  String get maxGuestsLabel => 'সর্বোচ্চ অতিথি';
+
+  @override
+  String get bedCountLabel => 'বিছানার সংখ্যা';
+
+  @override
+  String get checkInTimeLabel => 'চেক-ইন সময়';
+
+  @override
+  String get checkOutTimeLabel => 'চেক-আউট সময়';
+
+  @override
+  String get reception24hLabel => '২৪/৭ রিসেপশন ডেস্ক';
+
+  @override
+  String get freeBreakfastLabel => 'বিনামূল্যে সকালের নাস্তা';
+
+  @override
+  String get childrenAllowedLabel => 'শিশু অনুমোদিত';
+
+  @override
+  String get stayRulesLabel => 'থাকার নিয়মাবলী';
+
+  @override
+  String get nearbyAttractionsLabel => 'আশেপাশের আকর্ষণীয় স্থান';
+
+  @override
+  String get turfSpecsSection => 'টার্ফের বিবরণ';
+
+  @override
+  String get sportTypeLabel => 'খেলার ধরন';
+
+  @override
+  String get optFootball => 'ফুটবল';
+
+  @override
+  String get optCricket => 'ক্রিকেট';
+
+  @override
+  String get optBadminton => 'ব্যাডমিন্টন';
+
+  @override
+  String get optBasketball => 'বাস্কেটবল';
+
+  @override
+  String get optMultiSport => 'মাল্টি-স্পোর্ট';
+
+  @override
+  String get turfSizeLabel => 'টার্ফের আকার';
+
+  @override
+  String get opt5ASide => '৫-এ-সাইড';
+
+  @override
+  String get opt7ASide => '৭-এ-সাইড';
+
+  @override
+  String get opt11ASide => '১১-এ-সাইড';
+
+  @override
+  String get optFullGround => 'সম্পূর্ণ মাঠ';
+
+  @override
+  String get optSingleCourt => 'সিঙ্গেল কোর্ট';
+
+  @override
+  String get surfaceTypeLabel => 'মাঠের সারফেস';
+
+  @override
+  String get optArtificialGrass => 'কৃত্রিম ঘাস';
+
+  @override
+  String get optNaturalGrass => 'প্রাকৃতিক ঘাস';
+
+  @override
+  String get optWooden => 'কাঠের';
+
+  @override
+  String get optSynthetic => 'সিন্থেটিক';
+
+  @override
+  String get optClay => 'ক্লে';
+
+  @override
+  String get turfTitleLabel => 'টার্ফের নাম / শিরোনাম';
+
+  @override
+  String get turfTitleHint => 'গ্রিনফিল্ড রুফটপ ফিফা টার্ফ - ধানমন্ডি';
+
+  @override
+  String get turfDescHint => 'পিচের আকার, আলোর ব্যবস্থা ও মাঠের নিয়ম লিখুন...';
+
+  @override
+  String get pricingSlotRulesSection => 'ভাড়া ও স্লটের নিয়ম';
+
+  @override
+  String get rateUnitLabel => 'ভাড়ার একক';
+
+  @override
+  String get optPerHour => 'প্রতি ঘণ্টা';
+
+  @override
+  String get originalRateLabel => 'আসল ভাড়া';
+
+  @override
+  String get slotDurationMinLabel => 'স্লট সময়কাল (মিনিট)';
+
+  @override
+  String get minBookingMinLabel => 'সর্বনিম্ন বুকিং (মিনিট)';
+
+  @override
+  String get maxBookingMinLabel => 'সর্বোচ্চ বুকিং (মিনিট)';
+
+  @override
+  String get playersCapacityLabel => 'খেলোয়াড় ধারণক্ষমতা';
+
+  @override
+  String get bufferMinLabel => 'বাফার সময় (মিনিট)';
+
+  @override
+  String get floodlightsAvailableLabel => 'ফ্লাডলাইট সুবিধা আছে';
+
+  @override
+  String get onlineSlotBookingLabel => 'অনলাইন স্লট বুকিং চালু';
+
+  @override
+  String get equipmentRentalLabel => 'সরঞ্জাম ভাড়ার ব্যবস্থা আছে';
+
+  @override
+  String get equipmentIncludedLabel => 'সরঞ্জাম অন্তর্ভুক্ত (বল/বিবস)';
+
+  @override
+  String get changingRoomLabel => 'চেঞ্জিং রুম আছে';
+
+  @override
+  String get showerFacilitiesLabel => 'গোসলের সুবিধা';
+
+  @override
+  String get parkingAvailableLabel => 'পার্কিং সুবিধা আছে';
+
+  @override
+  String get venueAmenitiesLabel => 'ভেন্যু সুবিধাসমূহ';
+
+  @override
+  String get pitchRulesLabel => 'মাঠের নিয়মাবলী';
+
+  @override
+  String get propertyTypeStatusSection => 'প্রপার্টির ধরন ও অবস্থা';
+
+  @override
+  String get propertyTypeLabel => 'প্রপার্টির ধরন';
+
+  @override
+  String get optApartment => 'অ্যাপার্টমেন্ট';
+
+  @override
+  String get optDuplex => 'ডুপ্লেক্স';
+
+  @override
+  String get optBuilding => 'ভবন';
+
+  @override
+  String get optResidentialPlot => 'আবাসিক প্লট';
+
+  @override
+  String get optCommercial => 'বাণিজ্যিক';
+
+  @override
+  String get ownershipTypeLabel => 'মালিকানার ধরন';
+
+  @override
+  String get optFreehold => 'ফ্রিহোল্ড (স্থায়ী)';
+
+  @override
+  String get optLeasehold => 'লিজহোল্ড';
+
+  @override
+  String get completionStatusLabel => 'নির্মাণ অবস্থা';
+
+  @override
+  String get optReady => 'রেডি';
+
+  @override
+  String get optUnderConstruction => 'নির্মাণাধীন';
+
+  @override
+  String get optUpcoming => 'আসন্ন';
+
+  @override
+  String get propertyTitleLabel => 'প্রপার্টি শিরোনাম';
+
+  @override
+  String get propertyTitleHint =>
+      'বসুন্ধরায় ১৮৫০ বর্গফুটের দক্ষিণমুখী লাক্সারি ফ্ল্যাট';
+
+  @override
+  String get propertyDescHint =>
+      'নির্মাণ মান, কাগজপত্র ও এলাকার বিবরণ লিখুন...';
+
+  @override
+  String get pricingFinancialsSection => 'মূল্য ও আর্থিক বিবরণ (টাকা)';
+
+  @override
+  String get priceUnitLabel => 'মূল্যের ধরন';
+
+  @override
+  String get optTotalPrice => 'মোট মূল্য';
+
+  @override
+  String get optPerMonthInstallment => 'প্রতি মাস (কিস্তি)';
+
+  @override
+  String get askingPriceLabel => 'চাহিদা মূল্য (৳)';
+
+  @override
+  String get tokenMoneyOptionalLabel => 'বুকিং / টোকেন মানি (ঐচ্ছিক)';
+
+  @override
+  String get registeredDeedReadyLabel => 'রেজিস্টার্ড দলিল প্রস্তুত';
+
+  @override
+  String get allowSiteVisitBookingLabel => 'সাইট ভিজিট / বুকিং অনুরোধ অনুমোদিত';
+
+  @override
+  String get dimensionsDeveloperSection => 'আয়তন ও ডেভেলপার';
+
+  @override
+  String get flatSizeSqFtLabel => 'ফ্ল্যাটের আয়তন (বর্গফুট)';
+
+  @override
+  String get landAreaSqFtLabel => 'জমির আয়তন (বর্গফুট)';
+
+  @override
+  String get parkingSpacesLabel => 'পার্কিং সংখ্যা';
+
+  @override
+  String get facingDirectionLabel => 'মুখের দিক';
+
+  @override
+  String get southHint => 'দক্ষিণ';
+
+  @override
+  String get roadWidthFtLabel => 'রাস্তার প্রস্থ (ফুট)';
+
+  @override
+  String get developerNameOptionalLabel => 'ডেভেলপারের নাম (ঐচ্ছিক)';
+
+  @override
+  String get developerNameHint => 'ফাইন্ডবুকস্টে বিল্ডার্স লি.';
+
+  @override
+  String handoverDateWithDate(String date) {
+    return 'হস্তান্তরের তারিখ: $date';
+  }
+
+  @override
+  String get handoverDateOptional => 'হস্তান্তরের তারিখ (ঐচ্ছিক)';
+
+  @override
+  String get amenitiesNearbySection => 'সুযোগ-সুবিধা ও আশেপাশের স্থান';
+
+  @override
+  String get buildingAmenitiesLabel => 'ভবন ও প্রপার্টির সুবিধাসমূহ';
+
+  @override
+  String get homeHeroSubtitle => 'আপনার পছন্দের ঠিকানা খুঁজুন';
+
+  @override
+  String get homeSearchHint => 'এলাকা, ফ্ল্যাট, রিসোর্ট বা টার্ফ খুঁজুন...';
+
+  @override
+  String get popularAreasTitle => 'জনপ্রিয় এলাকা';
+
+  @override
+  String get latestSpacesTitle => 'সাম্প্রতিক স্পেসসমূহ';
+
+  @override
+  String get browseByCategory => 'ক্যাটাগরি অনুযায়ী দেখুন';
+
+  @override
+  String get allCities => 'সব শহর';
+
+  @override
+  String get selectCityTitle => 'শহর নির্বাচন করুন';
+
+  @override
+  String get sortByTitle => 'তালিকা সাজান';
+
+  @override
+  String get sortNewest => 'সর্বশেষ';
+
+  @override
+  String get sortPriceLow => 'মূল্য: কম থেকে বেশি';
+
+  @override
+  String get sortPriceHigh => 'মূল্য: বেশি থেকে কম';
+
+  @override
+  String get clearFilters => 'ফিল্টার মুছুন';
+
+  @override
+  String get refreshFeed => 'রিফ্রেশ করুন';
+
+  @override
+  String get verifiedBadge => 'যাচাইকৃত';
+
+  @override
+  String get featuredBadge => 'বিশেষ';
+
+  @override
+  String get perMonthShort => '/মাস';
+
+  @override
+  String get perNightShort => '/রাত';
+
+  @override
+  String get perHourShort => '/ঘণ্টা';
+
+  @override
+  String get totalPriceTag => 'মোট';
+
+  @override
+  String get hostBannerTitle =>
+      'আপনার কি ফ্ল্যাট, স্টে, টার্ফ বা প্রপার্টি আছে?';
+
+  @override
+  String get hostBannerSubtitle =>
+      '০% ব্রোকার ফি-তে মাত্র ২ মিনিটে লিস্ট করুন।';
+
+  @override
+  String get hostBannerCta => 'লিস্ট করুন';
+
+  @override
+  String get quickViewCallOwner => 'মালিককে কল করুন';
+
+  @override
+  String get quickViewAmenities => 'সুযোগ-সুবিধা';
+
+  @override
+  String get quickViewDescription => 'বিস্তারিত তথ্য';
+
+  @override
+  String get catSubRent => 'ফ্ল্যাট ও সিট';
+
+  @override
+  String get catSubStay => 'হোটেল ও রিসোর্ট';
+
+  @override
+  String get catSubTurf => 'ঘণ্টাভিত্তিক টার্ফ';
+
+  @override
+  String get catSubBuy => 'যাচাইকৃত প্রপার্টি';
+
+  @override
+  String get chooseListingTypeTitle => 'আপনি কী লিস্ট করতে চান?';
+
+  @override
+  String get chooseListingTypeSubtitle =>
+      'ফর্ম খুলতে একটি ক্যাটাগরি নির্বাচন করুন';
 }

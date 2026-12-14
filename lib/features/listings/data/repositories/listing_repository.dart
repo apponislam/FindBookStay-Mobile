@@ -1,3 +1,4 @@
+import '../../domain/explore_listing_item.dart';
 import '../datasources/listing_remote_datasource.dart';
 
 abstract class ListingRepository {
@@ -23,6 +24,13 @@ abstract class ListingRepository {
     Map<String, dynamic> payload, {
     String? featuredImagePath,
     List<String> galleryImagePaths = const [],
+  });
+
+  Future<List<ExploreListingItem>> fetchExploreListings({
+    int categoryIndex = 0,
+    String? searchTerm,
+    String? city,
+    bool featuredOnly = false,
   });
 }
 
@@ -80,6 +88,21 @@ class ListingRepositoryImpl implements ListingRepository {
       payload,
       featuredImagePath: featuredImagePath,
       galleryImagePaths: galleryImagePaths,
+    );
+  }
+
+  @override
+  Future<List<ExploreListingItem>> fetchExploreListings({
+    int categoryIndex = 0,
+    String? searchTerm,
+    String? city,
+    bool featuredOnly = false,
+  }) {
+    return remoteDataSource.fetchExploreListings(
+      categoryIndex: categoryIndex,
+      searchTerm: searchTerm,
+      city: city,
+      featuredOnly: featuredOnly,
     );
   }
 }

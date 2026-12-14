@@ -246,79 +246,104 @@ class _CreateTurfScreenState extends ConsumerState<CreateTurfScreen> {
               const SizedBox(height: 20),
 
               ListingSectionCard(
-                title: 'Turf Specifications',
+                title: l10n?.turfSpecsSection ?? 'Turf Specifications',
                 icon: Icons.sports_soccer_rounded,
                 children: [
                   ListingEnumSelector<String>(
-                    label: 'Sport Type',
+                    label: l10n?.sportTypeLabel ?? 'Sport Type',
                     isRequired: true,
                     selectedValue: _sportType,
-                    options: const [
-                      ListingEnumOption('FOOTBALL', 'Football'),
-                      ListingEnumOption('CRICKET', 'Cricket'),
-                      ListingEnumOption('BADMINTON', 'Badminton'),
-                      ListingEnumOption('BASKETBALL', 'Basketball'),
-                      ListingEnumOption('MULTI_SPORT', 'Multi-Sport'),
+                    options: [
+                      ListingEnumOption(
+                          'FOOTBALL', l10n?.optFootball ?? 'Football'),
+                      ListingEnumOption(
+                          'CRICKET', l10n?.optCricket ?? 'Cricket'),
+                      ListingEnumOption(
+                          'BADMINTON', l10n?.optBadminton ?? 'Badminton'),
+                      ListingEnumOption(
+                          'BASKETBALL', l10n?.optBasketball ?? 'Basketball'),
+                      ListingEnumOption(
+                          'MULTI_SPORT', l10n?.optMultiSport ?? 'Multi-Sport'),
                     ],
                     onSelected: (v) => setState(() => _sportType = v),
                   ),
                   ListingEnumSelector<String>(
-                    label: 'Turf Size',
+                    label: l10n?.turfSizeLabel ?? 'Turf Size',
                     isRequired: true,
                     selectedValue: _turfSize,
-                    options: const [
-                      ListingEnumOption('5_A_SIDE', '5-a-side'),
-                      ListingEnumOption('7_A_SIDE', '7-a-side'),
-                      ListingEnumOption('11_A_SIDE', '11-a-side'),
-                      ListingEnumOption('FULL_GROUND', 'Full Ground'),
-                      ListingEnumOption('SINGLE_COURT', 'Single Court'),
+                    options: [
+                      ListingEnumOption(
+                          '5_A_SIDE', l10n?.opt5ASide ?? '5-a-side'),
+                      ListingEnumOption(
+                          '7_A_SIDE', l10n?.opt7ASide ?? '7-a-side'),
+                      ListingEnumOption(
+                          '11_A_SIDE', l10n?.opt11ASide ?? '11-a-side'),
+                      ListingEnumOption(
+                          'FULL_GROUND', l10n?.optFullGround ?? 'Full Ground'),
+                      ListingEnumOption('SINGLE_COURT',
+                          l10n?.optSingleCourt ?? 'Single Court'),
                     ],
                     onSelected: (v) => setState(() => _turfSize = v),
                   ),
                   ListingEnumSelector<String>(
-                    label: 'Surface Type',
+                    label: l10n?.surfaceTypeLabel ?? 'Surface Type',
                     isRequired: true,
                     selectedValue: _surfaceType,
-                    options: const [
-                      ListingEnumOption('ARTIFICIAL_GRASS', 'Artificial Grass'),
-                      ListingEnumOption('NATURAL_GRASS', 'Natural Grass'),
-                      ListingEnumOption('WOODEN', 'Wooden'),
-                      ListingEnumOption('SYNTHETIC', 'Synthetic'),
-                      ListingEnumOption('CLAY', 'Clay'),
+                    options: [
+                      ListingEnumOption('ARTIFICIAL_GRASS',
+                          l10n?.optArtificialGrass ?? 'Artificial Grass'),
+                      ListingEnumOption('NATURAL_GRASS',
+                          l10n?.optNaturalGrass ?? 'Natural Grass'),
+                      ListingEnumOption('WOODEN', l10n?.optWooden ?? 'Wooden'),
+                      ListingEnumOption(
+                          'SYNTHETIC', l10n?.optSynthetic ?? 'Synthetic'),
+                      ListingEnumOption('CLAY', l10n?.optClay ?? 'Clay'),
                     ],
                     onSelected: (v) => setState(() => _surfaceType = v),
                   ),
                   ListingTextField(
                     controller: _titleController,
-                    label: 'Turf Name / Title',
-                    hint: 'GreenField Rooftop FIFA Turf - Dhanmondi',
+                    label: l10n?.turfTitleLabel ?? 'Turf Name / Title',
+                    hint: l10n?.turfTitleHint ??
+                        'GreenField Rooftop FIFA Turf - Dhanmondi',
                     isRequired: true,
-                    validator: (v) =>
-                        ListingFormHelpers.requiredMin(v, 'Title', 5),
+                    validator: (v) => ListingFormHelpers.requiredMin(
+                      v,
+                      l10n?.titleValidationField ?? 'Title',
+                      5,
+                      l10n: l10n,
+                    ),
                   ),
                   ListingTextField(
                     controller: _descriptionController,
-                    label: 'Description',
-                    hint: 'Describe pitch size, lighting, and venue rules...',
+                    label: l10n?.descriptionLabel ?? 'Description',
+                    hint: l10n?.turfDescHint ??
+                        'Describe pitch size, lighting, and venue rules...',
                     maxLines: 4,
                     isRequired: true,
-                    validator: (v) =>
-                        ListingFormHelpers.requiredMin(v, 'Description', 10),
+                    validator: (v) => ListingFormHelpers.requiredMin(
+                      v,
+                      l10n?.descriptionLabel ?? 'Description',
+                      10,
+                      l10n: l10n,
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 20),
 
               ListingSectionCard(
-                title: 'Pricing & Slot Rules',
+                title: l10n?.pricingSlotRulesSection ?? 'Pricing & Slot Rules',
                 icon: Icons.schedule_rounded,
                 children: [
                   ListingEnumSelector<String>(
-                    label: 'Rate Unit',
+                    label: l10n?.rateUnitLabel ?? 'Rate Unit',
                     selectedValue: _priceUnit,
-                    options: const [
-                      ListingEnumOption('PER_HOUR', 'Per Hour'),
-                      ListingEnumOption('PER_DAY', 'Per Day'),
+                    options: [
+                      ListingEnumOption(
+                          'PER_HOUR', l10n?.optPerHour ?? 'Per Hour'),
+                      ListingEnumOption(
+                          'PER_DAY', l10n?.optPerDay ?? 'Per Day'),
                     ],
                     onSelected: (v) => setState(() => _priceUnit = v),
                   ),
@@ -327,19 +352,22 @@ class _CreateTurfScreenState extends ConsumerState<CreateTurfScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _priceController,
-                          label: 'Rate (৳)',
+                          label: l10n?.rateLabel ?? 'Rate (৳)',
                           hint: '2500',
                           keyboardType: TextInputType.number,
                           isRequired: true,
                           validator: (v) => ListingFormHelpers.requiredNumber(
-                              v, 'Hourly Rate'),
+                            v,
+                            l10n?.rateLabel ?? 'Hourly Rate',
+                            l10n: l10n,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: ListingTextField(
                           controller: _originalPriceController,
-                          label: 'Original Rate',
+                          label: l10n?.originalRateLabel ?? 'Original Rate',
                           hint: '3000',
                           keyboardType: TextInputType.number,
                         ),
@@ -351,24 +379,32 @@ class _CreateTurfScreenState extends ConsumerState<CreateTurfScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _slotDurationController,
-                          label: 'Slot Duration (Min)',
+                          label:
+                              l10n?.slotDurationMinLabel ?? 'Slot Duration (Min)',
                           hint: '60',
                           keyboardType: TextInputType.number,
                           validator: (v) => ListingFormHelpers.requiredNumber(
-                              v, 'Slot Duration',
-                              min: 15),
+                            v,
+                            l10n?.slotDurationMinLabel ?? 'Slot Duration',
+                            min: 15,
+                            l10n: l10n,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: ListingTextField(
                           controller: _minBookingController,
-                          label: 'Min Booking (Min)',
+                          label:
+                              l10n?.minBookingMinLabel ?? 'Min Booking (Min)',
                           hint: '60',
                           keyboardType: TextInputType.number,
                           validator: (v) => ListingFormHelpers.requiredNumber(
-                              v, 'Min Booking',
-                              min: 15),
+                            v,
+                            l10n?.minBookingMinLabel ?? 'Min Booking',
+                            min: 15,
+                            l10n: l10n,
+                          ),
                         ),
                       ),
                     ],
@@ -378,7 +414,8 @@ class _CreateTurfScreenState extends ConsumerState<CreateTurfScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _maxBookingController,
-                          label: 'Max Booking (Min)',
+                          label:
+                              l10n?.maxBookingMinLabel ?? 'Max Booking (Min)',
                           hint: '180',
                           keyboardType: TextInputType.number,
                         ),
@@ -387,7 +424,8 @@ class _CreateTurfScreenState extends ConsumerState<CreateTurfScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _capacityController,
-                          label: 'Players Capacity',
+                          label:
+                              l10n?.playersCapacityLabel ?? 'Players Capacity',
                           hint: '14',
                           keyboardType: TextInputType.number,
                         ),
@@ -399,7 +437,7 @@ class _CreateTurfScreenState extends ConsumerState<CreateTurfScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _bufferMinutesController,
-                          label: 'Buffer (Min)',
+                          label: l10n?.bufferMinLabel ?? 'Buffer (Min)',
                           hint: '10',
                           keyboardType: TextInputType.number,
                         ),
@@ -408,7 +446,8 @@ class _CreateTurfScreenState extends ConsumerState<CreateTurfScreen> {
                       Expanded(
                         child: ListingTextField(
                           controller: _securityDepositController,
-                          label: 'Security Deposit',
+                          label:
+                              l10n?.securityDepositLabel ?? 'Security Deposit',
                           hint: '500',
                           keyboardType: TextInputType.number,
                         ),
@@ -416,44 +455,48 @@ class _CreateTurfScreenState extends ConsumerState<CreateTurfScreen> {
                     ],
                   ),
                   ListingSwitchTile(
-                    title: 'Floodlights Available',
+                    title: l10n?.floodlightsAvailableLabel ??
+                        'Floodlights Available',
                     value: _hasFloodlights,
                     onChanged: (v) => setState(() => _hasFloodlights = v),
                   ),
                   ListingSwitchTile(
-                    title: 'Online Slot Booking Enabled',
+                    title: l10n?.onlineSlotBookingLabel ??
+                        'Online Slot Booking Enabled',
                     value: _bookingEnabled,
                     onChanged: (v) => setState(() => _bookingEnabled = v),
                   ),
                   ListingSwitchTile(
-                    title: 'Equipment Rental Available',
+                    title: l10n?.equipmentRentalLabel ??
+                        'Equipment Rental Available',
                     value: _equipmentRentalAvailable,
                     onChanged: (v) =>
                         setState(() => _equipmentRentalAvailable = v),
                   ),
                   ListingSwitchTile(
-                    title: 'Equipment Included (Balls/Bibs)',
+                    title: l10n?.equipmentIncludedLabel ??
+                        'Equipment Included (Balls/Bibs)',
                     value: _equipmentIncluded,
                     onChanged: (v) => setState(() => _equipmentIncluded = v),
                   ),
                   ListingSwitchTile(
-                    title: 'Changing Room Available',
+                    title: l10n?.changingRoomLabel ?? 'Changing Room Available',
                     value: _changingRoomAvailable,
                     onChanged: (v) =>
                         setState(() => _changingRoomAvailable = v),
                   ),
                   ListingSwitchTile(
-                    title: 'Shower Facilities',
+                    title: l10n?.showerFacilitiesLabel ?? 'Shower Facilities',
                     value: _showerAvailable,
                     onChanged: (v) => setState(() => _showerAvailable = v),
                   ),
                   ListingSwitchTile(
-                    title: 'Parking Available',
+                    title: l10n?.parkingAvailableLabel ?? 'Parking Available',
                     value: _parkingAvailable,
                     onChanged: (v) => setState(() => _parkingAvailable = v),
                   ),
                   ListingSwitchTile(
-                    title: 'Price Negotiable',
+                    title: l10n?.priceNegotiableLabel ?? 'Price Negotiable',
                     value: _isNegotiable,
                     onChanged: (v) => setState(() => _isNegotiable = v),
                   ),
@@ -462,6 +505,7 @@ class _CreateTurfScreenState extends ConsumerState<CreateTurfScreen> {
               const SizedBox(height: 20),
 
               ListingFormHelpers.buildLocationSection(
+                context,
                 addressController: _addressController,
                 areaController: _areaController,
                 cityController: _cityController,
@@ -471,6 +515,7 @@ class _CreateTurfScreenState extends ConsumerState<CreateTurfScreen> {
               const SizedBox(height: 20),
 
               ListingFormHelpers.buildContactSection(
+                context,
                 phoneController: _phoneController,
                 emailController: _emailController,
                 videoUrlController: _videoUrlController,
@@ -479,11 +524,12 @@ class _CreateTurfScreenState extends ConsumerState<CreateTurfScreen> {
               const SizedBox(height: 20),
 
               ListingSectionCard(
-                title: 'Amenities, Rules & Nearby',
+                title: l10n?.amenitiesRulesNearbySection ??
+                    'Amenities, Rules & Nearby',
                 icon: Icons.checklist_rounded,
                 children: [
                   ListingTagsSelector(
-                    label: 'Venue Amenities',
+                    label: l10n?.venueAmenitiesLabel ?? 'Venue Amenities',
                     presets: const [
                       'Floodlights',
                       'Changing Room',
@@ -497,7 +543,7 @@ class _CreateTurfScreenState extends ConsumerState<CreateTurfScreen> {
                     onChanged: (list) => setState(() => _amenities = list),
                   ),
                   ListingTagsSelector(
-                    label: 'Pitch Rules',
+                    label: l10n?.pitchRulesLabel ?? 'Pitch Rules',
                     presets: const [
                       'Turf Boots / Sneakers Only (No Metal Studs)',
                       'Arrive 10 Minutes Early',
@@ -507,7 +553,7 @@ class _CreateTurfScreenState extends ConsumerState<CreateTurfScreen> {
                     onChanged: (list) => setState(() => _rules = list),
                   ),
                   ListingTagsSelector(
-                    label: 'Nearby Landmarks',
+                    label: l10n?.nearbyLandmarksLabel ?? 'Nearby Landmarks',
                     presets: const ['Main Road', 'Bus Stop', 'Metro'],
                     selectedTags: _nearbyPlaces,
                     onChanged: (list) => setState(() => _nearbyPlaces = list),

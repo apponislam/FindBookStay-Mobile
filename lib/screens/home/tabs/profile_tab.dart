@@ -202,10 +202,10 @@ class ProfileTab extends ConsumerWidget {
 
                 _buildMenuTile(
                   icon: Icons.language_rounded,
-                  title: l10n?.languageAndCurrency ?? 'Language & Currency',
+                  title: l10n?.languageAndCurrency ?? 'Language',
                   subtitle: currentLocale.languageCode == 'bn'
-                      ? 'বাংলা (BD) · BDT (৳)'
-                      : 'English (US) · BDT (৳)',
+                      ? (l10n?.bangla ?? 'বাংলা')
+                      : (l10n?.english ?? 'English'),
                   isDark: isDark,
                   onTap: () => _showLanguageSelector(context, ref, isDark: isDark),
                 ),

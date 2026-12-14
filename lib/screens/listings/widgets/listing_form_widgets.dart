@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// Section header + card wrapper shared across all 4 listing creation forms.
 class ListingSectionCard extends StatelessWidget {
@@ -380,6 +381,7 @@ class ListingImagesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textColor =
         isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
@@ -387,11 +389,11 @@ class ListingImagesSection extends StatelessWidget {
         isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
 
     return ListingSectionCard(
-      title: 'Photos & Media',
+      title: l10n?.photosAndMediaSection ?? 'Photos & Media',
       icon: Icons.photo_library_rounded,
       children: [
         Text(
-          'Cover Photo (featuredImage)',
+          l10n?.coverPhotoLabel ?? 'Cover Photo',
           style: GoogleFonts.plusJakartaSans(
             fontSize: 12,
             fontWeight: FontWeight.w700,
@@ -453,7 +455,7 @@ class ListingImagesSection extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Tap to upload cover image',
+                        l10n?.tapToUploadCover ?? 'Tap to upload cover image',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -461,7 +463,8 @@ class ListingImagesSection extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'Optimized automatically on upload',
+                        l10n?.optimizedOnUpload ??
+                            'Optimized automatically on upload',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 11,
                           color: secondaryColor,
@@ -475,14 +478,20 @@ class ListingImagesSection extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Gallery Photos (${galleryImages.length}/15)',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: secondaryColor,
+            Expanded(
+              child: Text(
+                l10n?.galleryPhotosCount(galleryImages.length) ??
+                    'Gallery Photos (${galleryImages.length}/15)',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: secondaryColor,
+                ),
               ),
             ),
+            const SizedBox(width: 8),
             TextButton.icon(
               onPressed: galleryImages.length >= 15 ? null : onPickGallery,
               icon: Icon(
@@ -491,7 +500,7 @@ class ListingImagesSection extends StatelessWidget {
                 color: isDark ? AppColors.accent : AppColors.primary,
               ),
               label: Text(
-                'Add Photos',
+                l10n?.addPhotosBtn ?? 'Add Photos',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
@@ -555,7 +564,7 @@ class ListingTagsSelector extends StatefulWidget {
   final List<String> presets;
   final List<String> selectedTags;
   final ValueChanged<List<String>> onChanged;
-  final String customHint;
+  final String? customHint;
 
   const ListingTagsSelector({
     super.key,
@@ -563,7 +572,7 @@ class ListingTagsSelector extends StatefulWidget {
     required this.presets,
     required this.selectedTags,
     required this.onChanged,
-    this.customHint = 'Add custom item...',
+    this.customHint,
   });
 
   @override
@@ -600,6 +609,7 @@ class _ListingTagsSelectorState extends State<ListingTagsSelector> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final secondaryColor =
         isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
@@ -694,7 +704,9 @@ class _ListingTagsSelectorState extends State<ListingTagsSelector> {
                         : AppColors.textPrimary,
                   ),
                   decoration: InputDecoration(
-                    hintText: widget.customHint,
+                    hintText: widget.customHint ??
+                        l10n?.addCustomItemHint ??
+                        'Add custom item...',
                     hintStyle: GoogleFonts.plusJakartaSans(
                       fontSize: 12.5,
                       color: isDark
@@ -740,7 +752,7 @@ class _ListingTagsSelectorState extends State<ListingTagsSelector> {
                   ),
                 ),
                 child: Text(
-                  'Add',
+                  l10n?.addBtn ?? 'Add',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,

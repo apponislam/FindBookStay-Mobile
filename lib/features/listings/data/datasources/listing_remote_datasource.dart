@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/dio_client.dart';
+import '../../domain/explore_listing_item.dart';
 
 /// Remote datasource for creating Home, Stay, Turf, and Property listings.
 /// Uses `uploadListingImages`-compatible multipart payloads when image files are attached,
@@ -31,6 +32,13 @@ abstract class ListingRemoteDataSource {
     Map<String, dynamic> payload, {
     String? featuredImagePath,
     List<String> galleryImagePaths = const [],
+  });
+
+  Future<List<ExploreListingItem>> fetchExploreListings({
+    int categoryIndex = 0,
+    String? searchTerm,
+    String? city,
+    bool featuredOnly = false,
   });
 }
 
@@ -148,5 +156,99 @@ class ListingRemoteDataSourceImpl implements ListingRemoteDataSource {
       featuredImagePath: featuredImagePath,
       galleryImagePaths: galleryImagePaths,
     );
+  }
+
+  List<ExploreListingItem> _extractItems(
+    dynamic raw,
+    ExploreListingType type,
+  ) {
+    List<dynamic> list = const [];
+    if (raw is Map<String, dynamic>) {
+      final data = raw['data'];
+      if (data is List) {
+        list = data;
+      } else if (data is Map<String, dynamic> && data['data'] is List) {
+        list = data['data'] as List;
+      } else if (data is Map<String, dynamic> && data['items'] is List) {
+        list = data['items'] as List;
+      }
+    } else if (raw is List) {
+      list = raw;
+    }
+
+    return list
+        .whereType<Map<String, dynamic>>()
+        .map((json) => ExploreListingItem.fromJson(json, type))
+        .toList();
+  }
+
+  Future<List<ExploreListingItem>> _fetchSingleEndpoint(
+    String path,
+    ExploreListingType type,
+    Map<String, dynamic> query,
+  ) async {
+    final response = await dioClient.get(
+      path,
+      queryParameters: query.isEmpty ? null : query,
+    );
+    return _extractItems(response.data, type);
+  }
+
+  @override
+  Future<List<ExploreListingItem>> fetchExploreListings({
+    int categoryIndex = 0,
+    String? searchTerm,
+    String? city,
+    bool featuredOnly = false,
+  }) async {
+    final query = <String, dynamic>{
+      if (searchTerm != null && searchTerm.trim().isNotEmpty)
+        'searchTerm': searchTerm.trim(),
+      if (city != null && city.trim().isNotEmpty) 'city': city.trim(),
+      'limit': featuredOnly ? 6 : 12,
+    };
+
+    final targets = <(String, ExploreListingType)>[
+      if (categoryIndex == 0 || categoryIndex == 1)
+        (
+          featuredOnly ? ApiEndpoints.featuredHomes : ApiEndpoints.homes,
+          ExploreListingType.home,
+        ),
+      if (categoryIndex == 0 || categoryIndex == 2)
+        (
+          featuredOnly ? ApiEndpoints.featuredStays : ApiEndpoints.stays,
+          ExploreListingType.stay,
+        ),
+      if (categoryIndex == 0 || categoryIndex == 3)
+        (
+          featuredOnly ? ApiEndpoints.featuredTurfs : ApiEndpoints.turfs,
+          ExploreListingType.turf,
+        ),
+      if (categoryIndex == 0 || categoryIndex == 4)
+        (
+          featuredOnly
+              ? ApiEndpoints.featuredProperties
+              : ApiEndpoints.properties,
+          ExploreListingType.property,
+        ),
+    ];
+
+    final results = await Future.wait(
+      targets.map((target) async {
+        try {
+          return await _fetchSingleEndpoint(target.$1, target.$2, query);
+        } catch (_) {
+          return <ExploreListingItem>[];
+        }
+      }),
+    );
+
+    final merged = results.expand((list) => list).toList();
+    merged.sort((a, b) {
+      final bDate = b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+      final aDate = a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+      return bDate.compareTo(aDate);
+    });
+    return merged;
   }
 }

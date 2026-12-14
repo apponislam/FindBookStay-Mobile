@@ -13,9 +13,12 @@ import 'package:findbookstay/core/network/dio_client.dart';
 import 'package:findbookstay/core/services/auth_service.dart';
 import 'package:findbookstay/features/listings/data/datasources/listing_remote_datasource.dart';
 import 'package:findbookstay/features/listings/data/repositories/listing_repository.dart';
+import 'package:findbookstay/features/listings/domain/explore_listing_item.dart';
 import 'package:findbookstay/features/listings/presentation/providers/listing_providers.dart';
 import 'package:findbookstay/l10n/app_localizations.dart';
 import 'package:findbookstay/screens/home/home_screen.dart';
+import 'package:findbookstay/screens/home/tabs/explore_tab.dart';
+import 'package:findbookstay/screens/home/widgets/explore_listing_card.dart';
 import 'package:findbookstay/screens/listings/create_home_screen.dart';
 import 'package:findbookstay/screens/listings/create_property_screen.dart';
 import 'package:findbookstay/screens/listings/create_stay_screen.dart';
@@ -74,6 +77,9 @@ class _RecordedSubmission {
 
 class _FakeListingRepository implements ListingRepository {
   final List<_RecordedSubmission> submissions = [];
+  final List<ExploreListingItem> seededItems;
+
+  _FakeListingRepository({this.seededItems = const []});
 
   @override
   Future<Map<String, dynamic>> createHome(
@@ -134,15 +140,61 @@ class _FakeListingRepository implements ListingRepository {
     ));
     return {'_id': 'property_1', ...payload};
   }
+
+  @override
+  Future<List<ExploreListingItem>> fetchExploreListings({
+    int categoryIndex = 0,
+    String? searchTerm,
+    String? city,
+    bool featuredOnly = false,
+  }) async {
+    return seededItems.where((item) {
+      if (featuredOnly && !item.isFeatured) return false;
+      if (categoryIndex == 1 && item.type != ExploreListingType.home) {
+        return false;
+      }
+      if (categoryIndex == 2 && item.type != ExploreListingType.stay) {
+        return false;
+      }
+      if (categoryIndex == 3 && item.type != ExploreListingType.turf) {
+        return false;
+      }
+      if (categoryIndex == 4 && item.type != ExploreListingType.property) {
+        return false;
+      }
+      if (city != null &&
+          city.isNotEmpty &&
+          item.city.toLowerCase() != city.toLowerCase()) {
+        return false;
+      }
+      if (searchTerm != null && searchTerm.trim().isNotEmpty) {
+        final q = searchTerm.trim().toLowerCase();
+        if (!item.title.toLowerCase().contains(q) &&
+            !item.area.toLowerCase().contains(q)) {
+          return false;
+        }
+      }
+      return true;
+    }).toList();
+  }
 }
 
-Widget _wrapWithApp(Widget child, _FakeListingRepository fakeRepo) {
+Widget _wrapWithApp(
+  Widget child,
+  _FakeListingRepository fakeRepo, {
+  Locale locale = const Locale('en'),
+}) {
   return ProviderScope(
     overrides: [
       listingRepositoryProvider.overrideWithValue(fakeRepo),
     ],
     child: MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      locale: locale,
+      localizationsDelegates: [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+        ...AppLocalizations.localizationsDelegates,
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
       home: child,
     ),
@@ -446,5 +498,171 @@ void main() {
       tester.state<NavigatorState>(find.byType(Navigator)).pop();
       await tester.pumpAndSettle();
     }
+  });
+
+  testWidgets('Create screens render Bangla localization cleanly when bn active',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final fakeRepo = _FakeListingRepository();
+    const bn = Locale('bn');
+
+    await tester.pumpWidget(
+        _wrapWithApp(const CreateHomeScreen(), fakeRepo, locale: bn));
+    await tester.pumpAndSettle();
+    expect(find.text('বাসা / ভাড়া লিস্ট করুন'), findsOneWidget);
+    expect(find.text('ছবি ও মিডিয়া'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byType(ListingSubmitButton),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('লিস্টিং প্রকাশ করুন'), findsOneWidget);
+
+    await tester.pumpWidget(
+        _wrapWithApp(const CreateStayScreen(), fakeRepo, locale: bn));
+    await tester.pumpAndSettle();
+    expect(find.text('হোটেল / স্টে লিস্ট করুন'), findsOneWidget);
+    expect(find.text('স্টে-এর ধরন ও বিবরণ'), findsOneWidget);
+
+    await tester.pumpWidget(
+        _wrapWithApp(const CreateTurfScreen(), fakeRepo, locale: bn));
+    await tester.pumpAndSettle();
+    expect(find.text('স্পোর্টস টার্ফ লিস্ট করুন'), findsOneWidget);
+    expect(find.text('টার্ফের বিবরণ'), findsOneWidget);
+
+    await tester.pumpWidget(
+        _wrapWithApp(const CreatePropertyScreen(), fakeRepo, locale: bn));
+    await tester.pumpAndSettle();
+    expect(find.text('প্রপার্টি লিস্ট করুন'), findsOneWidget);
+    expect(find.text('প্রপার্টির ধরন ও অবস্থা'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Redesigned ExploreTab renders hero, Bento categories, live feed cards, and quick view sheet without overflow',
+      (tester) async {
+    tester.view.physicalSize = const Size(720, 1600);
+    tester.view.devicePixelRatio = 2.0; // 360dp compact width check
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final seeded = [
+      const ExploreListingItem(
+        id: 'home_1',
+        type: ExploreListingType.home,
+        title: 'Sunlit 3 Bed Family Flat',
+        description: 'Spacious flat near park with lift & generator.',
+        price: 28000,
+        priceUnit: 'PER_MONTH',
+        subTypeLabel: 'Family Flat',
+        featuredImageUrl: '',
+        address: 'House 12, Road 4',
+        area: 'Banani',
+        city: 'Dhaka',
+        amenities: ['Lift', 'Generator', 'Parking'],
+        contactPhone: '+8801712345678',
+        isFeatured: true,
+        isVerified: true,
+        bedrooms: 3,
+        bathrooms: 2,
+        sizeSqFt: 1450,
+      ),
+      const ExploreListingItem(
+        id: 'turf_1',
+        type: ExploreListingType.turf,
+        title: 'Rooftop FIFA 5v5 Arena',
+        description: 'FIFA grade artificial turf with floodlights.',
+        price: 2500,
+        priceUnit: 'PER_HOUR',
+        subTypeLabel: 'Football',
+        featuredImageUrl: '',
+        address: 'Satmasjid Road',
+        area: 'Dhanmondi',
+        city: 'Dhaka',
+        amenities: ['Floodlights', 'Changing Room'],
+        isFeatured: false,
+        slotDurationMinutes: 60,
+        hasFloodlights: true,
+      ),
+    ];
+
+    final fakeRepo = _FakeListingRepository(seededItems: seeded);
+    await tester.pumpWidget(_wrapWithApp(const ExploreTab(), fakeRepo));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Find your next space'), findsOneWidget);
+    expect(find.text('Browse by Category'), findsOneWidget);
+    expect(find.byType(FeaturedSpotCard), findsOneWidget);
+
+    final mainScrollable = find.byWidgetPredicate(
+      (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+    );
+    await tester.scrollUntilVisible(
+      find.byType(ExploreListingCard),
+      260,
+      scrollable: mainScrollable,
+    );
+    expect(find.byType(ExploreListingCard), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.text('Rooftop FIFA 5v5 Arena'),
+      260,
+      scrollable: mainScrollable,
+    );
+    expect(find.text('Rooftop FIFA 5v5 Arena'), findsOneWidget);
+
+    // Scroll back up to top so Browse by Category carousel is unobstructed, then slide to Sports Turfs
+    await tester.scrollUntilVisible(
+      find.text('Find your next space'),
+      -260,
+      scrollable: mainScrollable,
+    );
+    final categoryScrollable = find.descendant(
+      of: find.byKey(const ValueKey('browse_category_carousel')),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Hourly Pitches'),
+      180,
+      scrollable: categoryScrollable,
+    );
+    await tester.tap(find.text('Hourly Pitches'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.byType(ExploreListingCard),
+      260,
+      scrollable: mainScrollable,
+    );
+    expect(find.byType(ExploreListingCard), findsOneWidget);
+    expect(find.text('Rooftop FIFA 5v5 Arena'), findsWidgets);
+
+    // Tap listing card -> opens Quick-View sheet
+    await tester.tap(find.byType(ExploreListingCard).first);
+    await tester.pumpAndSettle();
+    expect(find.text('About this space'), findsOneWidget);
+    expect(find.text('FIFA grade artificial turf with floodlights.'),
+        findsOneWidget);
+    Navigator.of(tester.element(find.text('About this space'))).pop();
+    await tester.pumpAndSettle();
+
+    // Sign in and tap bottom 'List Now' -> opens picker with all 4 listing forms
+    await AuthService.instance.signIn(
+      name: 'Host User',
+      email: 'host@findbookstay.com',
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('List Now'),
+      260,
+      scrollable: mainScrollable,
+    );
+    await tester.tap(find.text('List Now'));
+    await tester.pumpAndSettle();
+    expect(find.text('What would you like to list?'), findsOneWidget);
+    await tester.tap(find.text('Verified Deeds'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CreatePropertyScreen), findsOneWidget);
   });
 }

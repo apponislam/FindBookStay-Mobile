@@ -193,9 +193,9 @@
   "@notificationsSubtitle": {
     "description": "Notifications menu subtitle"
   },
-  "languageAndCurrency": "Language & Currency",
+  "languageAndCurrency": "Language",
   "@languageAndCurrency": {
-    "description": "Language and currency menu label"
+    "description": "Language menu label"
   },
   "selectLanguage": "Select Language",
   "@selectLanguage": {
@@ -982,5 +982,335 @@
   "submitListing": "Publish Listing",
   "@submitListing": {
     "description": "Submit listing button"
-  }
+  },
+
+  "photosAndMediaSection": "Photos & Media",
+  "coverPhotoLabel": "Cover Photo",
+  "tapToUploadCover": "Tap to upload cover image",
+  "optimizedOnUpload": "Optimized automatically on upload",
+  "galleryPhotosCount": "Gallery Photos ({count}/15)",
+  "@galleryPhotosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addPhotosBtn": "Add Photos",
+  "chooseFromGallery": "Choose from Gallery",
+  "takeAPhoto": "Take a Photo",
+  "addCustomItemHint": "Add custom item...",
+  "addBtn": "Add",
+
+  "locationSection": "Location",
+  "streetAddressLabel": "Street Address",
+  "streetAddressHint": "House 12, Road 4, Block B",
+  "areaNeighborhoodLabel": "Area / Neighborhood",
+  "areaHint": "Banani",
+  "cityLabel": "City",
+  "cityHint": "Dhaka",
+  "districtLabel": "District",
+  "stateDivisionLabel": "State / Division",
+  "zipCodeLabel": "Zip Code",
+  "divisionLabel": "Division",
+  "divisionHint": "Dhaka Division",
+
+  "contactMediaLinksSection": "Contact & Media Links",
+  "contactPhoneLabel": "Contact Phone",
+  "whatsappOptionalLabel": "WhatsApp Number (Optional)",
+  "contactEmailOptionalLabel": "Contact Email (Optional)",
+  "videoUrlOptionalLabel": "Video URL (Optional)",
+  "virtualTourOptionalLabel": "Virtual Tour URL (Optional)",
+
+  "fieldIsRequired": "{field} is required.",
+  "@fieldIsRequired": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldMinLength": "{field} must be at least {min} characters.",
+  "@fieldMinLength": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "fieldValidNumber": "Enter a valid number for {field}.",
+  "@fieldValidNumber": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldMinValue": "{field} must be at least {min}.",
+  "@fieldMinValue": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "contactPhoneRequired": "Contact phone is required.",
+  "contactPhoneMinLength": "Contact phone must be at least 11 characters.",
+  "validEmailError": "Enter a valid email address.",
+  "validUrlError": "Enter a valid URL (e.g. https://...)",
+  "fixHighlightedFields": "Please fix the highlighted required fields.",
+  "submitListingFailed": "Failed to submit listing. Please try again.",
+
+  "descriptionLabel": "Description",
+  "titleValidationField": "Title",
+  "addressValidationField": "Address",
+  "areaValidationField": "Area",
+  "cityValidationField": "City",
+  "originalPriceLabel": "Original Price",
+  "securityDepositLabel": "Security Deposit",
+  "bedroomsLabel": "Bedrooms",
+  "bathroomsLabel": "Bathrooms",
+  "balconiesLabel": "Balconies",
+  "priceNegotiableLabel": "Price Negotiable",
+  "petsAllowedLabel": "Pets Allowed",
+  "amenitiesLabel": "Amenities",
+  "amenitiesRulesNearbySection": "Amenities, Rules & Nearby",
+  "nearbyPlacesLabel": "Nearby Places",
+  "nearbyLandmarksLabel": "Nearby Landmarks",
+
+  "homeCategorySection": "Rental Category & Details",
+  "spaceTypeLabel": "Space Type",
+  "optFamilyFlat": "Family Flat",
+  "optBachelorSeat": "Bachelor Seat",
+  "optSingleRoom": "Single Room",
+  "optSublet": "Sublet",
+  "optStudio": "Studio",
+  "optHostel": "Hostel",
+  "preferredTenantLabel": "Preferred Tenant",
+  "optAnyone": "Anyone",
+  "optFamily": "Family",
+  "optBachelor": "Bachelor",
+  "optBachelorMale": "Bachelor (Male)",
+  "optBachelorFemale": "Bachelor (Female)",
+  "optJobHolder": "Job Holder",
+  "optStudent": "Student",
+  "optFemaleOnly": "Female Only",
+  "listingTitleLabel": "Listing Title",
+  "homeTitleHint": "Spacious 3 Bed Family Flat in Banani",
+  "homeDescHint": "Describe the flat, surroundings, and highlights...",
+  "monthlyRentChargesSection": "Monthly Rent & Charges (BDT)",
+  "monthlyRentLabel": "Monthly Rent (৳)",
+  "serviceChargeLabel": "Service Charge",
+  "advanceMonthsLabel": "Advance Months",
+  "rentNegotiableLabel": "Rent Negotiable",
+  "homeSpecsSection": "Specifications & Facilities",
+  "sizeSqFtLabel": "Size (Sq Ft)",
+  "floorLevelLabel": "Floor Level",
+  "totalFloorsLabel": "Total Floors",
+  "totalSeatsLabel": "Total Seats",
+  "availableSeatsLabel": "Available Seats",
+  "parkingLabel": "Parking",
+  "optNone": "None",
+  "optBike": "Bike",
+  "optCar": "Car",
+  "optBikeAndCar": "Bike & Car",
+  "gasSupplyLabel": "Gas Supply",
+  "optLineGas": "Line Gas",
+  "optCylinder": "Cylinder",
+  "electricityMeterLabel": "Electricity Meter",
+  "optPrepaid": "Prepaid",
+  "optPostpaid": "Postpaid",
+  "optIncluded": "Included",
+  "propertyOwnerLabel": "Property Owner",
+  "postingDirectlyAsOwner": "Posting directly as owner",
+  "furnishedLabel": "Furnished",
+  "attachedBathLabel": "Attached Bath",
+  "liftElevatorLabel": "Lift / Elevator",
+  "generatorBackupLabel": "Generator Backup",
+  "cctvSurveillanceLabel": "CCTV Surveillance",
+  "securityGuardLabel": "Security Guard",
+  "mealSystemLabel": "Meal System Available",
+  "waterBillIncludedLabel": "Water Bill Included",
+  "gasBillIncludedLabel": "Gas Bill Included",
+  "internetIncludedLabel": "Internet Included",
+  "smokingAllowedLabel": "Smoking Allowed",
+  "leaseAvailabilitySection": "Lease & Availability",
+  "availableFromWithDate": "Available from: {date}",
+  "@availableFromWithDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "availableFromOptional": "Available From Date (Optional)",
+  "minLeaseMonthsLabel": "Min Lease (Months)",
+  "noticePeriodMonthsLabel": "Notice Period (Months)",
+  "preferredViewingTimeLabel": "Preferred Viewing Time",
+  "preferredViewingTimeHint": "4:00 PM - 7:00 PM",
+  "houseRulesLabel": "House Rules",
+
+  "stayCategorySection": "Stay Type & Details",
+  "stayCategoryLabel": "Stay Category",
+  "optHotel": "Hotel",
+  "optResort": "Resort",
+  "optGuestHouse": "Guest House",
+  "optHolidayHome": "Holiday Home",
+  "optServicedApartment": "Serviced Apartment",
+  "roomTypeLabel": "Room Type",
+  "optSingle": "Single",
+  "optDouble": "Double",
+  "optSuite": "Suite",
+  "optDeluxe": "Deluxe",
+  "optVilla": "Villa",
+  "stayTitleLabel": "Stay Title",
+  "stayTitleHint": "Ocean View Deluxe Suite at Sea Breeze Resort",
+  "stayDescHint": "Describe the room, view, dining, and hospitality...",
+  "ratesPolicySection": "Rates & Booking Policy",
+  "pricingUnitLabel": "Pricing Unit",
+  "optPerNight": "Per Night",
+  "optPerDay": "Per Day",
+  "optPerMonth": "Per Month",
+  "rateLabel": "Rate (৳)",
+  "extraGuestFeeLabel": "Extra Guest Fee",
+  "cancellationPolicyLabel": "Cancellation Policy",
+  "optFlexible": "Flexible",
+  "optModerate": "Moderate",
+  "optStrict": "Strict",
+  "instantBookingEnabledLabel": "Instant Booking Enabled",
+  "guestCapacityTimingSection": "Guest Capacity & Timing",
+  "maxGuestsLabel": "Max Guests",
+  "bedCountLabel": "Bed Count",
+  "checkInTimeLabel": "Check-In Time",
+  "checkOutTimeLabel": "Check-Out Time",
+  "reception24hLabel": "24/7 Reception Desk",
+  "freeBreakfastLabel": "Complimentary Breakfast",
+  "childrenAllowedLabel": "Children Allowed",
+  "stayRulesLabel": "Stay Rules",
+  "nearbyAttractionsLabel": "Nearby Attractions",
+
+  "turfSpecsSection": "Turf Specifications",
+  "sportTypeLabel": "Sport Type",
+  "optFootball": "Football",
+  "optCricket": "Cricket",
+  "optBadminton": "Badminton",
+  "optBasketball": "Basketball",
+  "optMultiSport": "Multi-Sport",
+  "turfSizeLabel": "Turf Size",
+  "opt5ASide": "5-a-side",
+  "opt7ASide": "7-a-side",
+  "opt11ASide": "11-a-side",
+  "optFullGround": "Full Ground",
+  "optSingleCourt": "Single Court",
+  "surfaceTypeLabel": "Surface Type",
+  "optArtificialGrass": "Artificial Grass",
+  "optNaturalGrass": "Natural Grass",
+  "optWooden": "Wooden",
+  "optSynthetic": "Synthetic",
+  "optClay": "Clay",
+  "turfTitleLabel": "Turf Name / Title",
+  "turfTitleHint": "GreenField Rooftop FIFA Turf - Dhanmondi",
+  "turfDescHint": "Describe pitch size, lighting, and venue rules...",
+  "pricingSlotRulesSection": "Pricing & Slot Rules",
+  "rateUnitLabel": "Rate Unit",
+  "optPerHour": "Per Hour",
+  "originalRateLabel": "Original Rate",
+  "slotDurationMinLabel": "Slot Duration (Min)",
+  "minBookingMinLabel": "Min Booking (Min)",
+  "maxBookingMinLabel": "Max Booking (Min)",
+  "playersCapacityLabel": "Players Capacity",
+  "bufferMinLabel": "Buffer (Min)",
+  "floodlightsAvailableLabel": "Floodlights Available",
+  "onlineSlotBookingLabel": "Online Slot Booking Enabled",
+  "equipmentRentalLabel": "Equipment Rental Available",
+  "equipmentIncludedLabel": "Equipment Included (Balls/Bibs)",
+  "changingRoomLabel": "Changing Room Available",
+  "showerFacilitiesLabel": "Shower Facilities",
+  "parkingAvailableLabel": "Parking Available",
+  "venueAmenitiesLabel": "Venue Amenities",
+  "pitchRulesLabel": "Pitch Rules",
+
+  "propertyTypeStatusSection": "Property Type & Status",
+  "propertyTypeLabel": "Property Type",
+  "optApartment": "Apartment",
+  "optDuplex": "Duplex",
+  "optBuilding": "Building",
+  "optResidentialPlot": "Residential Plot",
+  "optCommercial": "Commercial",
+  "ownershipTypeLabel": "Ownership Type",
+  "optFreehold": "Freehold",
+  "optLeasehold": "Leasehold",
+  "completionStatusLabel": "Completion Status",
+  "optReady": "Ready",
+  "optUnderConstruction": "Under Construction",
+  "optUpcoming": "Upcoming",
+  "propertyTitleLabel": "Property Title",
+  "propertyTitleHint": "1850 Sq Ft South-Facing Luxury Flat in Bashundhara",
+  "propertyDescHint": "Describe construction quality, documents, and area...",
+  "pricingFinancialsSection": "Pricing & Financials (BDT)",
+  "priceUnitLabel": "Price Unit",
+  "optTotalPrice": "Total Price",
+  "optPerMonthInstallment": "Per Month (Installment)",
+  "askingPriceLabel": "Asking Price (৳)",
+  "tokenMoneyOptionalLabel": "Booking / Token Money (Optional)",
+  "registeredDeedReadyLabel": "Registered Deed Ready",
+  "allowSiteVisitBookingLabel": "Allow Site-Visit / Booking Requests",
+  "dimensionsDeveloperSection": "Dimensions & Developer",
+  "flatSizeSqFtLabel": "Flat Size (Sq Ft)",
+  "landAreaSqFtLabel": "Land Area (Sq Ft)",
+  "parkingSpacesLabel": "Parking Spaces",
+  "facingDirectionLabel": "Facing Direction",
+  "southHint": "South",
+  "roadWidthFtLabel": "Road Width (ft)",
+  "developerNameOptionalLabel": "Developer Name (Optional)",
+  "developerNameHint": "FindBookStay Builders Ltd.",
+  "handoverDateWithDate": "Handover Date: {date}",
+  "@handoverDateWithDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "handoverDateOptional": "Handover Date (Optional)",
+  "amenitiesNearbySection": "Amenities & Nearby",
+  "buildingAmenitiesLabel": "Building & Property Amenities",
+
+  "homeHeroSubtitle": "Find your next space",
+  "homeSearchHint": "Search area, flat, resort or turf...",
+  "popularAreasTitle": "Popular Areas",
+  "latestSpacesTitle": "Latest Spaces",
+  "browseByCategory": "Browse by Category",
+  "allCities": "All Cities",
+  "selectCityTitle": "Select City",
+  "sortByTitle": "Sort Listings",
+  "sortNewest": "Newest First",
+  "sortPriceLow": "Price: Low to High",
+  "sortPriceHigh": "Price: High to Low",
+  "clearFilters": "Clear Filters",
+  "refreshFeed": "Refresh",
+  "verifiedBadge": "Verified",
+  "featuredBadge": "Featured",
+  "perMonthShort": "/mo",
+  "perNightShort": "/night",
+  "perHourShort": "/hr",
+  "totalPriceTag": "Total",
+  "hostBannerTitle": "Own a flat, stay, turf or property?",
+  "hostBannerSubtitle": "List in 2 minutes with 0% broker fees.",
+  "hostBannerCta": "List Now",
+  "quickViewCallOwner": "Call Owner",
+  "quickViewAmenities": "Amenities",
+  "quickViewDescription": "About this space",
+  "catSubRent": "Flats & Seats",
+  "catSubStay": "Hotels & Resorts",
+  "catSubTurf": "Hourly Pitches",
+  "catSubBuy": "Verified Deeds",
+  "chooseListingTypeTitle": "What would you like to list?",
+  "chooseListingTypeSubtitle": "Select a category to open its publishing form"
 }
