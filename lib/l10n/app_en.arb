@@ -954,5 +954,33 @@
   "radialBuy": "Buy",
   "@radialBuy": {
     "description": "Center radial menu Buy option"
+  },
+  "createHomeTitle": "List a Home / Rental",
+  "@createHomeTitle": {
+    "description": "Create home listing screen title"
+  },
+  "createStayTitle": "List a Stay / Hotel",
+  "@createStayTitle": {
+    "description": "Create stay listing screen title"
+  },
+  "createTurfTitle": "List a Sports Turf",
+  "@createTurfTitle": {
+    "description": "Create turf listing screen title"
+  },
+  "createPropertyTitle": "List a Property",
+  "@createPropertyTitle": {
+    "description": "Create property listing screen title"
+  },
+  "signInToCreateListing": "Please sign in to publish a listing.",
+  "@signInToCreateListing": {
+    "description": "Prompt shown when guest tries to create listing"
+  },
+  "listingSubmittedSuccess": "Listing submitted successfully for review!",
+  "@listingSubmittedSuccess": {
+    "description": "Success message after creating a listing"
+  },
+  "submitListing": "Publish Listing",
+  "@submitListing": {
+    "description": "Submit listing button"
   }
 }

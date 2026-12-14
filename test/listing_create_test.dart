@@ -1,0 +1,450 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:findbookstay/core/network/api_endpoints.dart';
+import 'package:findbookstay/core/network/dio_client.dart';
+import 'package:findbookstay/core/services/auth_service.dart';
+import 'package:findbookstay/features/listings/data/datasources/listing_remote_datasource.dart';
+import 'package:findbookstay/features/listings/data/repositories/listing_repository.dart';
+import 'package:findbookstay/features/listings/presentation/providers/listing_providers.dart';
+import 'package:findbookstay/l10n/app_localizations.dart';
+import 'package:findbookstay/screens/home/home_screen.dart';
+import 'package:findbookstay/screens/listings/create_home_screen.dart';
+import 'package:findbookstay/screens/listings/create_property_screen.dart';
+import 'package:findbookstay/screens/listings/create_stay_screen.dart';
+import 'package:findbookstay/screens/listings/create_turf_screen.dart';
+import 'package:findbookstay/screens/listings/widgets/listing_form_widgets.dart';
+
+class _CapturedRequest {
+  final String path;
+  final dynamic data;
+
+  _CapturedRequest(this.path, this.data);
+}
+
+class _FakeHttpClientAdapter implements HttpClientAdapter {
+  final List<_CapturedRequest> requests = [];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    if (requestStream != null) {
+      await requestStream.drain<void>();
+    }
+    requests.add(_CapturedRequest(options.path, options.data));
+    return ResponseBody.fromString(
+      jsonEncode({
+        'success': true,
+        'data': {'_id': 'listing_123', 'title': 'Created Listing'},
+      }),
+      201,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+class _RecordedSubmission {
+  final String type;
+  final Map<String, dynamic> payload;
+  final String? featuredImagePath;
+  final List<String> galleryImagePaths;
+
+  _RecordedSubmission({
+    required this.type,
+    required this.payload,
+    this.featuredImagePath,
+    this.galleryImagePaths = const [],
+  });
+}
+
+class _FakeListingRepository implements ListingRepository {
+  final List<_RecordedSubmission> submissions = [];
+
+  @override
+  Future<Map<String, dynamic>> createHome(
+    Map<String, dynamic> payload, {
+    String? featuredImagePath,
+    List<String> galleryImagePaths = const [],
+  }) async {
+    submissions.add(_RecordedSubmission(
+      type: 'home',
+      payload: payload,
+      featuredImagePath: featuredImagePath,
+      galleryImagePaths: galleryImagePaths,
+    ));
+    return {'_id': 'home_1', ...payload};
+  }
+
+  @override
+  Future<Map<String, dynamic>> createStay(
+    Map<String, dynamic> payload, {
+    String? featuredImagePath,
+    List<String> galleryImagePaths = const [],
+  }) async {
+    submissions.add(_RecordedSubmission(
+      type: 'stay',
+      payload: payload,
+      featuredImagePath: featuredImagePath,
+      galleryImagePaths: galleryImagePaths,
+    ));
+    return {'_id': 'stay_1', ...payload};
+  }
+
+  @override
+  Future<Map<String, dynamic>> createTurf(
+    Map<String, dynamic> payload, {
+    String? featuredImagePath,
+    List<String> galleryImagePaths = const [],
+  }) async {
+    submissions.add(_RecordedSubmission(
+      type: 'turf',
+      payload: payload,
+      featuredImagePath: featuredImagePath,
+      galleryImagePaths: galleryImagePaths,
+    ));
+    return {'_id': 'turf_1', ...payload};
+  }
+
+  @override
+  Future<Map<String, dynamic>> createProperty(
+    Map<String, dynamic> payload, {
+    String? featuredImagePath,
+    List<String> galleryImagePaths = const [],
+  }) async {
+    submissions.add(_RecordedSubmission(
+      type: 'property',
+      payload: payload,
+      featuredImagePath: featuredImagePath,
+      galleryImagePaths: galleryImagePaths,
+    ));
+    return {'_id': 'property_1', ...payload};
+  }
+}
+
+Widget _wrapWithApp(Widget child, _FakeListingRepository fakeRepo) {
+  return ProviderScope(
+    overrides: [
+      listingRepositoryProvider.overrideWithValue(fakeRepo),
+    ],
+    child: MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: child,
+    ),
+  );
+}
+
+Future<void> _enterListingField(
+  WidgetTester tester,
+  String label,
+  String text,
+) async {
+  final fieldFinder = find.byWidgetPredicate(
+    (w) => w is ListingTextField && w.label == label,
+  );
+  await tester.scrollUntilVisible(
+    fieldFinder,
+    240,
+    scrollable: find.byType(Scrollable).first,
+  );
+  final inputFinder = find.descendant(
+    of: fieldFinder.first,
+    matching: find.byType(TextFormField),
+  );
+  await tester.enterText(inputFinder, text);
+  await tester.pump();
+}
+
+Future<void> _tapPublish(WidgetTester tester) async {
+  final btnFinder = find.byType(ListingSubmitButton);
+  await tester.scrollUntilVisible(
+    btnFinder,
+    300,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.tap(btnFinder);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  group('ListingRemoteDataSourceImpl', () {
+    test('sends flat JSON payloads to all 4 backend endpoints', () async {
+      final adapter = _FakeHttpClientAdapter();
+      final dio = Dio(BaseOptions(baseUrl: 'https://example.test'))
+        ..httpClientAdapter = adapter;
+      final dataSource = ListingRemoteDataSourceImpl(
+        dioClient: DioClient(dio: dio),
+      );
+
+      final samplePayload = {
+        'title': 'Test Listing Title',
+        'price': 2500,
+        'location': {'address': 'House 12', 'area': 'Banani', 'city': 'Dhaka'},
+      };
+
+      await dataSource.createHome(samplePayload);
+      await dataSource.createStay(samplePayload);
+      await dataSource.createTurf(samplePayload);
+      await dataSource.createProperty(samplePayload);
+
+      expect(adapter.requests.length, 4);
+      expect(adapter.requests[0].path, ApiEndpoints.homes);
+      expect(adapter.requests[1].path, ApiEndpoints.stays);
+      expect(adapter.requests[2].path, ApiEndpoints.turfs);
+      expect(adapter.requests[3].path, ApiEndpoints.properties);
+      expect(adapter.requests[2].data, equals(samplePayload));
+    });
+
+    test('wraps structured payload in FormData data field when images attached',
+        () async {
+      final tempDir = Directory.systemTemp.createTempSync('fbs_listing_test');
+      addTearDown(() {
+        try {
+          if (tempDir.existsSync()) tempDir.deleteSync(recursive: true);
+        } catch (_) {}
+      });
+
+      final coverFile = File('${tempDir.path}/cover.jpg')
+        ..writeAsBytesSync([1, 2, 3, 4]);
+      final galleryFile = File('${tempDir.path}/gallery.jpg')
+        ..writeAsBytesSync([5, 6, 7, 8]);
+
+      final adapter = _FakeHttpClientAdapter();
+      final dio = Dio(BaseOptions(baseUrl: 'https://example.test'))
+        ..httpClientAdapter = adapter;
+      final dataSource = ListingRemoteDataSourceImpl(
+        dioClient: DioClient(dio: dio),
+      );
+
+      final payload = {
+        'sportType': 'FOOTBALL',
+        'price': 2500,
+        'hasFloodlights': true,
+        'location': {'address': 'Road 4', 'area': 'Dhanmondi', 'city': 'Dhaka'},
+      };
+
+      await dataSource.createTurf(
+        payload,
+        featuredImagePath: coverFile.path,
+        galleryImagePaths: [galleryFile.path],
+      );
+
+      expect(adapter.requests.length, 1);
+      final body = adapter.requests.first.data;
+      expect(body, isA<FormData>());
+      final formData = body as FormData;
+      final dataEntry =
+          formData.fields.firstWhere((e) => e.key == 'data').value;
+      expect(jsonDecode(dataEntry), equals(payload));
+      expect(
+        formData.files.where((e) => e.key == 'featuredImage').length,
+        1,
+      );
+      expect(
+        formData.files.where((e) => e.key == 'images').length,
+        1,
+      );
+    });
+  });
+
+  group('Create Listing Forms Widget Tests', () {
+    testWidgets('CreateHomeScreen blocks invalid empty submission',
+        (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final fakeRepo = _FakeListingRepository();
+      await tester.pumpWidget(_wrapWithApp(const CreateHomeScreen(), fakeRepo));
+      await tester.pumpAndSettle();
+
+      await _tapPublish(tester);
+      expect(fakeRepo.submissions, isEmpty);
+    });
+
+    testWidgets('CreateHomeScreen publishes valid flat listing',
+        (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final fakeRepo = _FakeListingRepository();
+      await tester.pumpWidget(_wrapWithApp(const CreateHomeScreen(), fakeRepo));
+      await tester.pumpAndSettle();
+
+      await _enterListingField(
+          tester, 'Listing Title', 'Spacious 3 Bed Flat in Banani');
+      await _enterListingField(tester, 'Description',
+          'South facing bright family apartment with lift and backup.');
+      await _enterListingField(tester, 'Monthly Rent (৳)', '28000');
+      await _enterListingField(tester, 'Street Address', 'House 12, Road 4');
+      await _enterListingField(tester, 'Area / Neighborhood', 'Banani');
+      await _enterListingField(tester, 'Contact Phone', '+8801712345678');
+
+      await _tapPublish(tester);
+
+      expect(fakeRepo.submissions.length, 1);
+      final sub = fakeRepo.submissions.first;
+      expect(sub.type, 'home');
+      expect(sub.payload['subCategory'], 'FAMILY_FLAT');
+      expect(sub.payload['price'], 28000);
+      expect(sub.payload['bedrooms'], 2);
+      expect(sub.payload['bathrooms'], 2);
+      expect(sub.payload['contactPhone'], '+8801712345678');
+      expect((sub.payload['location'] as Map)['area'], 'Banani');
+    });
+
+    testWidgets('CreateStayScreen publishes valid stay listing',
+        (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final fakeRepo = _FakeListingRepository();
+      await tester.pumpWidget(_wrapWithApp(const CreateStayScreen(), fakeRepo));
+      await tester.pumpAndSettle();
+
+      await _enterListingField(
+          tester, 'Stay Title', 'Ocean View Deluxe Suite Coxs Bazar');
+      await _enterListingField(tester, 'Description',
+          'Beachfront deluxe room with complimentary breakfast and WiFi.');
+      await _enterListingField(tester, 'Rate (৳)', '4500');
+      await _enterListingField(tester, 'Street Address', 'Marine Drive 22');
+      await _enterListingField(tester, 'Area / Neighborhood', 'Kolatoli');
+      await _enterListingField(tester, 'Contact Phone', '+8801712345678');
+
+      await _tapPublish(tester);
+
+      expect(fakeRepo.submissions.length, 1);
+      final sub = fakeRepo.submissions.first;
+      expect(sub.type, 'stay');
+      expect(sub.payload['stayType'], 'HOTEL');
+      expect(sub.payload['roomType'], 'DELUXE');
+      expect(sub.payload['priceUnit'], 'PER_NIGHT');
+      expect(sub.payload['price'], 4500);
+      expect(sub.payload['maxGuests'], 2);
+      expect(sub.payload['bedCount'], 1);
+    });
+
+    testWidgets('CreateTurfScreen publishes valid turf listing',
+        (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final fakeRepo = _FakeListingRepository();
+      await tester.pumpWidget(_wrapWithApp(const CreateTurfScreen(), fakeRepo));
+      await tester.pumpAndSettle();
+
+      await _enterListingField(
+          tester, 'Turf Name / Title', 'GreenField Rooftop FIFA Turf');
+      await _enterListingField(tester, 'Description',
+          'FIFA grade artificial grass 5v5 pitch with floodlights.');
+      await _enterListingField(tester, 'Rate (৳)', '2500');
+      await _enterListingField(tester, 'Street Address', 'Satmasjid Road 44');
+      await _enterListingField(tester, 'Area / Neighborhood', 'Dhanmondi');
+      await _enterListingField(tester, 'Contact Phone', '+8801712345678');
+
+      await _tapPublish(tester);
+
+      expect(fakeRepo.submissions.length, 1);
+      final sub = fakeRepo.submissions.first;
+      expect(sub.type, 'turf');
+      expect(sub.payload['sportType'], 'FOOTBALL');
+      expect(sub.payload['turfSize'], '5_A_SIDE');
+      expect(sub.payload['surfaceType'], 'ARTIFICIAL_GRASS');
+      expect(sub.payload['priceUnit'], 'PER_HOUR');
+      expect(sub.payload['slotDurationMinutes'], 60);
+      expect(sub.payload['hasFloodlights'], isTrue);
+    });
+
+    testWidgets('CreatePropertyScreen publishes valid property listing',
+        (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final fakeRepo = _FakeListingRepository();
+      await tester
+          .pumpWidget(_wrapWithApp(const CreatePropertyScreen(), fakeRepo));
+      await tester.pumpAndSettle();
+
+      await _enterListingField(
+          tester, 'Property Title', '1850 Sq Ft Luxury Flat Bashundhara');
+      await _enterListingField(tester, 'Description',
+          'South facing ready apartment with registered deed and parking.');
+      await _enterListingField(tester, 'Asking Price (৳)', '12500000');
+      await _enterListingField(tester, 'Street Address', 'Plot 18, Block D');
+      await _enterListingField(
+          tester, 'Area / Neighborhood', 'Bashundhara R/A');
+      await _enterListingField(tester, 'Contact Phone', '+8801712345678');
+
+      await _tapPublish(tester);
+
+      expect(fakeRepo.submissions.length, 1);
+      final sub = fakeRepo.submissions.first;
+      expect(sub.type, 'property');
+      expect(sub.payload['propertyType'], 'APARTMENT');
+      expect(sub.payload['ownershipType'], 'FREEHOLD');
+      expect(sub.payload['completionStatus'], 'READY');
+      expect(sub.payload['priceUnit'], 'TOTAL');
+      expect(sub.payload['price'], 12500000);
+      expect(sub.payload['registeredDeedReady'], isTrue);
+    });
+  });
+
+  testWidgets('Signed-in HomeScreen radial + actions open all 4 create screens',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final fakeRepo = _FakeListingRepository();
+    await tester.pumpWidget(_wrapWithApp(const HomeScreen(), fakeRepo));
+    await tester.pumpAndSettle();
+
+    // Sign in after initial AuthController.checkAuthStatus microtask completes
+    await AuthService.instance.signIn(
+      name: 'Host User',
+      email: 'host@findbookstay.com',
+    );
+    await tester.pumpAndSettle();
+
+    final targets = <String, Type>{
+      'Rent': CreateHomeScreen,
+      'Stays': CreateStayScreen,
+      'Turfs': CreateTurfScreen,
+      'Buy': CreatePropertyScreen,
+    };
+
+    for (final entry in targets.entries) {
+      await tester.tap(find.byKey(const ValueKey('center_radial_menu_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(entry.key));
+      await tester.pumpAndSettle();
+      expect(find.byType(entry.value), findsOneWidget);
+
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
+      await tester.pumpAndSettle();
+    }
+  });
+}

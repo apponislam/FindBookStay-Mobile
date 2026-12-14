@@ -1453,6 +1453,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Buy'**
   String get radialBuy;
+
+  /// Create home listing screen title
+  ///
+  /// In en, this message translates to:
+  /// **'List a Home / Rental'**
+  String get createHomeTitle;
+
+  /// Create stay listing screen title
+  ///
+  /// In en, this message translates to:
+  /// **'List a Stay / Hotel'**
+  String get createStayTitle;
+
+  /// Create turf listing screen title
+  ///
+  /// In en, this message translates to:
+  /// **'List a Sports Turf'**
+  String get createTurfTitle;
+
+  /// Create property listing screen title
+  ///
+  /// In en, this message translates to:
+  /// **'List a Property'**
+  String get createPropertyTitle;
+
+  /// Prompt shown when guest tries to create listing
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in to publish a listing.'**
+  String get signInToCreateListing;
+
+  /// Success message after creating a listing
+  ///
+  /// In en, this message translates to:
+  /// **'Listing submitted successfully for review!'**
+  String get listingSubmittedSuccess;
+
+  /// Submit listing button
+  ///
+  /// In en, this message translates to:
+  /// **'Publish Listing'**
+  String get submitListing;
 }
 
 class _AppLocalizationsDelegate

@@ -8,7 +8,11 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/theme_controller.dart';
 import '../../features/auth/presentation/providers/auth_providers.dart';
 import '../../l10n/app_localizations.dart';
-import 'providers/home_providers.dart';
+import '../auth/sign_in_screen.dart';
+import '../listings/create_home_screen.dart';
+import '../listings/create_property_screen.dart';
+import '../listings/create_stay_screen.dart';
+import '../listings/create_turf_screen.dart';
 import 'tabs/bookings_tab.dart';
 import 'tabs/explore_tab.dart';
 import 'tabs/profile_tab.dart';
@@ -83,15 +87,40 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     _radialController.reverse();
   }
 
-  void _onRadialActionTap(RadialMenuAction action) {
+  void _onRadialActionTap(
+    RadialMenuAction action, {
+    required bool isLoggedIn,
+  }) {
     HapticFeedback.selectionClick();
     _closeRadialMenu();
-    ref
-        .read(selectedExploreCategoryProvider.notifier)
-        .selectCategory(action.categoryIndex);
-    if (_currentIndex != 0) {
-      setState(() => _currentIndex = 0);
+
+    if (!isLoggedIn) {
+      final l10n = AppLocalizations.of(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n?.signInToCreateListing ??
+                'Please sign in to publish a listing.',
+          ),
+        ),
+      );
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const SignInScreen()),
+      );
+      return;
     }
+
+    final Widget screen = switch (action.categoryIndex) {
+      1 => const CreateHomeScreen(),
+      2 => const CreateStayScreen(),
+      3 => const CreateTurfScreen(),
+      4 => const CreatePropertyScreen(),
+      _ => const CreateHomeScreen(),
+    };
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => screen),
+    );
   }
 
   @override
@@ -219,7 +248,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 actions: radialActions,
                 onToggle: _toggleRadialMenu,
                 onDismiss: _closeRadialMenu,
-                onActionTap: _onRadialActionTap,
+                onActionTap: (action) =>
+                    _onRadialActionTap(action, isLoggedIn: isLoggedIn),
               ),
             ],
           ),

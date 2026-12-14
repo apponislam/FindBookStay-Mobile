@@ -734,4 +734,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get radialBuy => 'Buy';
+
+  @override
+  String get createHomeTitle => 'List a Home / Rental';
+
+  @override
+  String get createStayTitle => 'List a Stay / Hotel';
+
+  @override
+  String get createTurfTitle => 'List a Sports Turf';
+
+  @override
+  String get createPropertyTitle => 'List a Property';
+
+  @override
+  String get signInToCreateListing => 'Please sign in to publish a listing.';
+
+  @override
+  String get listingSubmittedSuccess =>
+      'Listing submitted successfully for review!';
+
+  @override
+  String get submitListing => 'Publish Listing';
 }

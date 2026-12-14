@@ -11,6 +11,7 @@ import 'package:findbookstay/screens/auth/register_form_screen.dart';
 import 'package:findbookstay/screens/auth/forgot_password_screen.dart';
 import 'package:findbookstay/screens/auth/otp_verification_screen.dart';
 import 'package:findbookstay/screens/auth/reset_password_screen.dart';
+import 'package:findbookstay/screens/auth/sign_in_screen.dart';
 import 'package:findbookstay/screens/home/home_screen.dart';
 import 'package:findbookstay/core/services/auth_service.dart';
 
@@ -259,10 +260,16 @@ void main() {
     expect(find.text('Turfs'), findsOneWidget);
     expect(find.text('Buy'), findsOneWidget);
 
-    // Tap 'Turfs' radial action to close menu and select Sports Turfs category
+    // Tap 'Turfs' radial action in Guest mode -> closes radial menu & opens SignInScreen
+    // Note: SignInScreen runs a repeating glow animation, so advance fixed frames instead of pumpAndSettle.
     await tester.tap(find.text('Turfs'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(find.byType(SignInScreen), findsOneWidget);
+    // Return back to HomeScreen
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
     await tester.pumpAndSettle();
-    expect(find.text('Turfs'), findsNothing);
+    expect(find.byType(SignInScreen), findsNothing);
 
     // 1. In Guest mode: Check Saved tab displays guest auth gate
     await tester.tap(find.text('Saved'));

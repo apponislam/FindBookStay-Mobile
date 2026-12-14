@@ -24,19 +24,31 @@ abstract class ApiEndpoints {
   static const String authTerminateAllSessions =
       '$apiVersion/auth/sessions/terminate-all';
 
-  // Properties & Stays
-  static const String properties = '$apiVersion/properties';
-  static const String featuredProperties = '$apiVersion/properties/featured';
-  static String propertyDetails(String id) => '$apiVersion/properties/$id';
-  static String propertyReviews(String id) =>
-      '$apiVersion/properties/$id/reviews';
+  // Homes (Rentals)
+  static const String homes = '$apiVersion/homes';
+  static const String featuredHomes = '$apiVersion/homes/featured';
+  static const String myHomes = '$apiVersion/homes/my-homes';
+
+  // Stays (Hotels & Resorts)
+  static const String stays = '$apiVersion/stays';
+  static const String featuredStays = '$apiVersion/stays/featured';
+  static const String myStays = '$apiVersion/stays/my-stays';
 
   // Sports Turfs & Venues
   static const String turfs = '$apiVersion/turfs';
   static const String featuredTurfs = '$apiVersion/turfs/featured';
+  static const String myTurfs = '$apiVersion/turfs/my-turfs';
   static String turfDetails(String id) => '$apiVersion/turfs/$id';
   static String turfSlots(String id, String date) =>
       '$apiVersion/turfs/$id/slots?date=$date';
+
+  // Properties & Real Estate
+  static const String properties = '$apiVersion/properties';
+  static const String featuredProperties = '$apiVersion/properties/featured';
+  static const String myProperties = '$apiVersion/properties/my-properties';
+  static String propertyDetails(String id) => '$apiVersion/properties/$id';
+  static String propertyReviews(String id) =>
+      '$apiVersion/properties/$id/reviews';
 
   // Bookings & Reservations
   static const String bookings = '$apiVersion/bookings';

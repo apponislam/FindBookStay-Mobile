@@ -735,4 +735,27 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get radialBuy => 'কিনুন';
+
+  @override
+  String get createHomeTitle => 'বাসা / ভাড়া লিস্ট করুন';
+
+  @override
+  String get createStayTitle => 'হোটেল / স্টে লিস্ট করুন';
+
+  @override
+  String get createTurfTitle => 'স্পোর্টস টার্ফ লিস্ট করুন';
+
+  @override
+  String get createPropertyTitle => 'প্রপার্টি লিস্ট করুন';
+
+  @override
+  String get signInToCreateListing =>
+      'লিস্টিং প্রকাশ করতে অনুগ্রহ করে সাইন ইন করুন।';
+
+  @override
+  String get listingSubmittedSuccess =>
+      'লিস্টিং পর্যালোচনার জন্য সফলভাবে জমা দেওয়া হয়েছে!';
+
+  @override
+  String get submitListing => 'লিস্টিং প্রকাশ করুন';
 }
