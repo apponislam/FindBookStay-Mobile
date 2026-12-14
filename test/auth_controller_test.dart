@@ -1,4 +1,5 @@
 import 'package:findbookstay/core/errors/app_exception.dart';
+import 'package:findbookstay/features/auth/data/models/device_session_model.dart';
 import 'package:findbookstay/features/auth/data/models/register_request.dart';
 import 'package:findbookstay/features/auth/data/models/user_model.dart';
 import 'package:findbookstay/features/auth/data/repositories/auth_repository.dart';
@@ -122,6 +123,27 @@ class MockTestAuthRepository implements AuthRepository {
     );
     return cachedUser!;
   }
+
+  @override
+  Future<List<DeviceSessionModel>> getSessions() async => const [];
+
+  @override
+  Future<void> terminateSession(String deviceId) async {}
+
+  @override
+  Future<void> terminateAllSessions() async {
+    isAuthed = false;
+    cachedUser = null;
+  }
+
+  @override
+  Future<void> clearLocalSession() async {
+    isAuthed = false;
+    cachedUser = null;
+  }
+
+  @override
+  Future<String?> getCurrentDeviceId() async => 'test_device_id';
 }
 
 void main() {

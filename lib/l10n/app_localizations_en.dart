@@ -662,4 +662,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goToSignIn => 'Go to Sign In';
+
+  @override
+  String get accountSecurity => 'Account Security & Devices';
+
+  @override
+  String get accountSecuritySubtitle =>
+      'Manage active sessions and signed-in devices';
+
+  @override
+  String get activeDevicesTitle => 'Active Devices';
+
+  @override
+  String get activeDevicesHeaderDesc =>
+      'Devices currently signed in to your FindBookStay account. Revoke any session you don\'t recognize.';
+
+  @override
+  String get thisDevice => 'This Device';
+
+  @override
+  String get trustedDevice => 'Trusted';
+
+  @override
+  String lastActiveAt(String time) {
+    return 'Last active: $time';
+  }
+
+  @override
+  String get revokeSession => 'Revoke';
+
+  @override
+  String get revokeSessionConfirmTitle => 'Revoke Device Session?';
+
+  @override
+  String get revokeSessionConfirmMessage =>
+      'This device will be immediately signed out and will need to sign in again.';
+
+  @override
+  String get revokeCurrentDeviceConfirmMessage =>
+      'This is your current device. Revoking it will immediately sign you out.';
+
+  @override
+  String get terminateAllSessions => 'Sign Out All Devices';
+
+  @override
+  String get terminateAllConfirmTitle => 'Sign Out All Devices?';
+
+  @override
+  String get terminateAllConfirmMessage =>
+      'All active sessions across every device (including this one) will be terminated immediately.';
+
+  @override
+  String get sessionRevokedSuccess => 'Device session revoked successfully.';
+
+  @override
+  String get noActiveSessions => 'No active sessions found';
+
+  @override
+  String activeSessionsCount(int count) {
+    return '$count Active Session(s)';
+  }
+
+  @override
+  String get radialRent => 'Rent';
+
+  @override
+  String get radialStays => 'Stays';
+
+  @override
+  String get radialTurfs => 'Turfs';
+
+  @override
+  String get radialBuy => 'Buy';
 }

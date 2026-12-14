@@ -8,6 +8,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/sign_in_screen.dart';
+import '../providers/home_providers.dart';
+import 'inbox_tab.dart';
 
 /// Explore / Home Tab: Marketplace discovery for Renting, Booking, Sports Turfs & Buying.
 class ExploreTab extends ConsumerStatefulWidget {
@@ -18,8 +20,6 @@ class ExploreTab extends ConsumerStatefulWidget {
 }
 
 class _ExploreTabState extends ConsumerState<ExploreTab> {
-  int _selectedCategoryIndex = 0;
-
   List<Map<String, dynamic>> _getCategories(AppLocalizations? l10n) => [
     {'title': l10n?.categoryAllSpaces ?? 'All Spaces', 'icon': Icons.grid_view_rounded},
     {'title': l10n?.categoryRentFlats ?? 'Rent Flats', 'icon': Icons.home_work_rounded},
@@ -33,6 +33,7 @@ class _ExploreTabState extends ConsumerState<ExploreTab> {
   @override
   Widget build(BuildContext context) {
     ref.watch(themeModeProvider);
+    final selectedCategoryIndex = ref.watch(selectedExploreCategoryProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context);
     final categories = _getCategories(l10n);
@@ -103,62 +104,118 @@ class _ExploreTabState extends ConsumerState<ExploreTab> {
                           ],
                         ),
 
-                        // Auth Status Badge (Tappable)
-                        GestureDetector(
-                          onTap: () {
-                            if (!isLoggedIn) {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => const SignInScreen(),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // Quick Inbox button with badge
+                            Tooltip(
+                              message: l10n?.navInbox ?? 'Inbox',
+                              child: GestureDetector(
+                                onTap: () {
+                                  HapticFeedback.lightImpact();
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => const InboxTab(),
+                                    ),
+                                  );
+                                },
+                                child: Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    color: isDark ? AppColors.darkCard : AppColors.surface,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: isDark ? AppColors.darkBorder : AppColors.border,
+                                    ),
+                                  ),
+                                  child: Stack(
+                                    clipBehavior: Clip.none,
+                                    alignment: Alignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.chat_bubble_outline_rounded,
+                                        size: 17,
+                                        color: isDark ? AppColors.accent : AppColors.primary,
+                                      ),
+                                      if (isLoggedIn)
+                                        Positioned(
+                                          top: 5,
+                                          right: 6,
+                                          child: Container(
+                                            width: 8,
+                                            height: 8,
+                                            decoration: const BoxDecoration(
+                                              color: AppColors.accent,
+                                              shape: BoxShape.circle,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
                                 ),
-                              );
-                            }
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isLoggedIn
-                                  ? (isDark ? AppColors.darkAccentLight : AppColors.accentLight)
-                                  : (isDark ? AppColors.darkCard : AppColors.surface),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: isLoggedIn
-                                    ? AppColors.accent.withValues(alpha: 0.3)
-                                    : (isDark ? AppColors.darkBorder : AppColors.border),
                               ),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  width: 7,
-                                  height: 7,
-                                  decoration: BoxDecoration(
+                            const SizedBox(width: 8),
+
+                            // Auth Status Badge (Tappable)
+                            GestureDetector(
+                              onTap: () {
+                                if (!isLoggedIn) {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => const SignInScreen(),
+                                    ),
+                                  );
+                                }
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: isLoggedIn
+                                      ? (isDark ? AppColors.darkAccentLight : AppColors.accentLight)
+                                      : (isDark ? AppColors.darkCard : AppColors.surface),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
                                     color: isLoggedIn
-                                        ? AppColors.accent
-                                        : AppColors.warning,
-                                    shape: BoxShape.circle,
+                                        ? AppColors.accent.withValues(alpha: 0.3)
+                                        : (isDark ? AppColors.darkBorder : AppColors.border),
                                   ),
                                 ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  isLoggedIn
-                                      ? (l10n?.userGreeting(AuthService.instance.shortDisplayName.isNotEmpty ? AuthService.instance.shortDisplayName : "User") ?? 'Hi, ${AuthService.instance.shortDisplayName.isNotEmpty ? AuthService.instance.shortDisplayName : "User"}')
-                                      : (l10n?.signIn ?? 'Sign In'),
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: isLoggedIn
-                                        ? (isDark ? AppColors.accent : AppColors.primary)
-                                        : (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary),
-                                  ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: 7,
+                                      height: 7,
+                                      decoration: BoxDecoration(
+                                        color: isLoggedIn
+                                            ? AppColors.accent
+                                            : AppColors.warning,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      isLoggedIn
+                                          ? (l10n?.userGreeting(AuthService.instance.shortDisplayName.isNotEmpty ? AuthService.instance.shortDisplayName : "User") ?? 'Hi, ${AuthService.instance.shortDisplayName.isNotEmpty ? AuthService.instance.shortDisplayName : "User"}')
+                                          : (l10n?.signIn ?? 'Sign In'),
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: isLoggedIn
+                                            ? (isDark ? AppColors.accent : AppColors.primary)
+                                            : (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
+                              ),
                             ),
-                          ),
+                          ],
                         ),
                       ],
                     ),
@@ -246,11 +303,13 @@ class _ExploreTabState extends ConsumerState<ExploreTab> {
                       separatorBuilder: (_, _) => const SizedBox(width: 10),
                       itemBuilder: (context, index) {
                         final cat = categories[index];
-                        final isSelected = _selectedCategoryIndex == index;
+                        final isSelected = selectedCategoryIndex == index;
                         return GestureDetector(
                           onTap: () {
                             HapticFeedback.lightImpact();
-                            setState(() => _selectedCategoryIndex = index);
+                            ref
+                                .read(selectedExploreCategoryProvider.notifier)
+                                .selectCategory(index);
                           },
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 200),

@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/env_config.dart';
 import '../errors/error_handler.dart';
+import '../services/session_coordinator.dart';
+import '../services/socket_service.dart';
 import '../storage/token_storage.dart';
 import 'interceptors/auth_interceptor.dart';
 import 'interceptors/logging_interceptor.dart';
@@ -20,7 +22,8 @@ class DioClient {
   factory DioClient.create({
     required TokenStorage tokenStorage,
     String? baseUrl,
-    void Function()? onSessionExpired,
+    void Function(String? message)? onSessionExpired,
+    void Function(String accessToken, String? deviceId)? onTokensRefreshed,
   }) {
     final effectiveBaseUrl = baseUrl ?? EnvConfig.apiBaseUrl;
 
@@ -33,6 +36,7 @@ class DioClient {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
       },
+      extra: const {'withCredentials': true},
       responseType: ResponseType.json,
     );
 
@@ -44,6 +48,7 @@ class DioClient {
         tokenStorage: tokenStorage,
         dio: dioInstance,
         onSessionExpired: onSessionExpired,
+        onTokensRefreshed: onTokensRefreshed,
       ),
     ]);
 
@@ -159,6 +164,12 @@ final dioClientProvider = Provider<DioClient>((ref) {
   final tokenStorage = ref.watch(tokenStorageProvider);
   return DioClient.create(
     tokenStorage: tokenStorage,
+    onSessionExpired: (message) {
+      SessionCoordinator.notifySessionExpired(message);
+    },
+    onTokensRefreshed: (accessToken, deviceId) {
+      SocketService.instance.updateToken(accessToken, deviceId: deviceId);
+    },
   );
 });
 

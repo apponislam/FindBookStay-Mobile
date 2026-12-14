@@ -44,6 +44,7 @@ dependencies:
   firebase_messaging: ^17.0.1
   image_picker: ^1.2.4
   country_code_picker: ^3.4.1
+  socket_io_client: ^3.1.6
 
 dev_dependencies:
   flutter_test:

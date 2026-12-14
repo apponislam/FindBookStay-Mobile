@@ -13,6 +13,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../auth/register_form_screen.dart';
 import '../../auth/sign_in_screen.dart';
 import '../../common/legal_modal_sheet.dart';
+import '../../profile/active_sessions_screen.dart';
 import '../../profile/personal_info_screen.dart';
 
 /// Profile / Account Tab:
@@ -165,6 +166,20 @@ class ProfileTab extends ConsumerWidget {
                       Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) => const PersonalInfoScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  _buildMenuTile(
+                    icon: Icons.devices_rounded,
+                    title: l10n?.accountSecurity ?? 'Account Security & Devices',
+                    subtitle: l10n?.accountSecuritySubtitle ??
+                        'Manage active sessions and signed-in devices',
+                    isDark: isDark,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const ActiveSessionsScreen(),
                         ),
                       );
                     },

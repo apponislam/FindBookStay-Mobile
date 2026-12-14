@@ -1,15 +1,17 @@
-/// Strongly typed model representing JWT access and refresh token pair.
+/// Strongly typed model representing JWT access, refresh token pair, and deviceId.
 class AuthTokensModel {
   final String accessToken;
   final String refreshToken;
   final String tokenType;
   final int? expiresIn;
+  final String? deviceId;
 
   const AuthTokensModel({
     required this.accessToken,
     required this.refreshToken,
     this.tokenType = 'Bearer',
     this.expiresIn,
+    this.deviceId,
   });
 
   factory AuthTokensModel.fromJson(Map<String, dynamic> json) {
@@ -35,6 +37,10 @@ class AuthTokensModel {
         tokensMap?['refreshToken'] as String? ??
         '';
 
+    final deviceId = json['deviceId']?.toString() ??
+        dataMap?['deviceId']?.toString() ??
+        tokensMap?['deviceId']?.toString();
+
     return AuthTokensModel(
       accessToken: accessToken,
       refreshToken: refreshToken,
@@ -42,6 +48,7 @@ class AuthTokensModel {
           dataMap?['tokenType'] as String? ??
           'Bearer',
       expiresIn: json['expiresIn'] as int? ?? dataMap?['expiresIn'] as int?,
+      deviceId: deviceId,
     );
   }
 
@@ -51,6 +58,7 @@ class AuthTokensModel {
       'refreshToken': refreshToken,
       'tokenType': tokenType,
       'expiresIn': expiresIn,
+      if (deviceId != null) 'deviceId': deviceId,
     };
   }
 }

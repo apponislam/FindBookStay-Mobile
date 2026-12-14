@@ -2,6 +2,7 @@ import 'package:findbookstay/core/localization/locale_controller.dart';
 import 'package:findbookstay/core/utils/app_formatters.dart';
 import 'package:findbookstay/l10n/app_localizations.dart';
 import 'package:findbookstay/screens/home/tabs/profile_tab.dart';
+import 'package:findbookstay/screens/profile/personal_info_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -178,6 +179,41 @@ void main() {
       expect(find.text('ফাইন্ডবুকস্টে-তে যোগ দিন'), findsOneWidget);
       expect(find.text('থিম মোড'), findsOneWidget);
       expect(find.text('পছন্দসমূহ'), findsOneWidget);
+    });
+
+    testWidgets('PersonalInfoScreen edit mode has no overflow on 360px screen',
+        (tester) async {
+      tester.view.physicalSize = const Size(720, 1520);
+      tester.view.devicePixelRatio = 2.0; // 360 x 760 logical px
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            locale: const Locale('en'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: [
+              AppLocalizations.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+              ...AppLocalizations.localizationsDelegates,
+            ],
+            home: const PersonalInfoScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Switch to Edit Profile mode
+      await tester.tap(find.text('Edit'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Edit Profile'), findsOneWidget);
+
+      await tester.drag(find.byType(ListView), const Offset(0, -450));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Permanent address is same as present'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 }

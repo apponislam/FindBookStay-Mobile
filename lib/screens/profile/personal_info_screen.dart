@@ -363,11 +363,13 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
                 size: 20,
               ),
               const SizedBox(width: 10),
-              Text(
-                l10n?.profileUpdatedSuccess ?? 'Profile updated successfully!',
-                style: GoogleFonts.plusJakartaSans(
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
+              Expanded(
+                child: Text(
+                  l10n?.profileUpdatedSuccess ?? 'Profile updated successfully!',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ],
@@ -421,6 +423,8 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
           _isEditing
               ? (l10n?.editProfile ?? 'Edit Profile')
               : (l10n?.personalInfo ?? 'Personal Information'),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: GoogleFonts.plusJakartaSans(
             fontSize: 18,
             fontWeight: FontWeight.w800,
@@ -754,49 +758,69 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
               const SizedBox(height: 24),
 
               // ── Permanent Address Section ─────────────────────────
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _buildSectionHeader(l10n?.permanentAddress ?? 'Permanent Address'),
-                  if (_isEditing)
-                    Row(
-                      children: [
-                        Checkbox(
-                          value: _sameAsPresent,
-                          activeColor: AppColors.primary,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          onChanged: (val) {
-                            setState(() {
-                              _sameAsPresent = val ?? false;
-                              if (_sameAsPresent) {
-                                _permanentStreetController.text =
-                                    _presentStreetController.text;
-                                _permanentCityController.text =
-                                    _presentCityController.text;
-                                _permanentStateController.text =
-                                    _presentStateController.text;
-                                _permanentZipController.text =
-                                    _presentZipController.text;
-                              }
-                            });
-                          },
+              _buildSectionHeader(l10n?.permanentAddress ?? 'Permanent Address'),
+              if (_isEditing) ...[
+                const SizedBox(height: 6),
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    setState(() {
+                      _sameAsPresent = !_sameAsPresent;
+                      if (_sameAsPresent) {
+                        _permanentStreetController.text =
+                            _presentStreetController.text;
+                        _permanentCityController.text =
+                            _presentCityController.text;
+                        _permanentStateController.text =
+                            _presentStateController.text;
+                        _permanentZipController.text =
+                            _presentZipController.text;
+                      }
+                    });
+                  },
+                  child: Row(
+                    children: [
+                      Checkbox(
+                        value: _sameAsPresent,
+                        visualDensity: VisualDensity.compact,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        activeColor: AppColors.primary,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(4),
                         ),
-                        Text(
+                        onChanged: (val) {
+                          setState(() {
+                            _sameAsPresent = val ?? false;
+                            if (_sameAsPresent) {
+                              _permanentStreetController.text =
+                                  _presentStreetController.text;
+                              _permanentCityController.text =
+                                  _presentCityController.text;
+                              _permanentStateController.text =
+                                  _presentStateController.text;
+                              _permanentZipController.text =
+                                  _presentZipController.text;
+                            }
+                          });
+                        },
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
                           l10n?.sameAsPresent ?? 'Same as present',
                           style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12,
+                            fontSize: 12.5,
                             fontWeight: FontWeight.w600,
                             color: isDark
                                 ? AppColors.darkTextPrimary
                                 : AppColors.textPrimary,
                           ),
                         ),
-                      ],
-                    ),
-                ],
-              ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 12),
 
               if (!_sameAsPresent || !_isEditing)
@@ -1065,7 +1089,10 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
               ],
             ),
           ),
-          ?suffixBadge,
+          if (suffixBadge != null) ...[
+            const SizedBox(width: 8),
+            suffixBadge,
+          ],
         ],
       ),
     );

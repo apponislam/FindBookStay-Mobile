@@ -53,6 +53,7 @@ class RegisterRequest {
   final AddressModel? presentAddress;
   final AddressModel? permanentAddress;
   final String? referredBy;
+  final String? deviceId;
 
   const RegisterRequest({
     required this.name,
@@ -64,6 +65,7 @@ class RegisterRequest {
     this.presentAddress,
     this.permanentAddress,
     this.referredBy,
+    this.deviceId,
   });
 
   Map<String, dynamic> toJson() {
@@ -77,6 +79,7 @@ class RegisterRequest {
       if (presentAddress != null && !presentAddress!.isEmpty) 'presentAddress': presentAddress!.toJson(),
       if (permanentAddress != null && !permanentAddress!.isEmpty) 'permanentAddress': permanentAddress!.toJson(),
       if (referredBy != null && referredBy!.isNotEmpty) 'referredBy': referredBy!.trim(),
+      if (deviceId != null && deviceId!.trim().isNotEmpty) 'deviceId': deviceId!.trim(),
     };
   }
 }

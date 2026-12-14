@@ -1,6 +1,7 @@
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/storage/token_storage.dart';
 import '../datasources/auth_remote_datasource.dart';
+import '../models/device_session_model.dart';
 import '../models/login_request.dart';
 import '../models/register_request.dart';
 import '../models/user_model.dart';
@@ -64,6 +65,12 @@ abstract class AuthRepository {
     Map<String, dynamic> data, {
     String? imageFilePath,
   });
+
+  Future<List<DeviceSessionModel>> getSessions();
+  Future<void> terminateSession(String deviceId);
+  Future<void> terminateAllSessions();
+  Future<void> clearLocalSession();
+  Future<String?> getCurrentDeviceId();
 }
 
 /// Implementation of [AuthRepository] coordinating remote data and local persistence.
@@ -83,19 +90,24 @@ class AuthRepositoryImpl implements AuthRepository {
     String? fcmToken,
   }) async {
     try {
+      final deviceId = await tokenStorage.getOrCreateDeviceId();
       final authResponse = await remoteDataSource.login(
         LoginRequest(
           email: email,
           password: password,
           fcmToken: fcmToken,
+          deviceId: deviceId,
         ),
       );
 
-      // Persist tokens
+      // Persist tokens & backend-confirmed deviceId
       await tokenStorage.saveTokens(
         accessToken: authResponse.tokens.accessToken,
         refreshToken: authResponse.tokens.refreshToken,
       );
+      if (authResponse.deviceId != null && authResponse.deviceId!.isNotEmpty) {
+        await tokenStorage.saveDeviceId(authResponse.deviceId!);
+      }
 
       // Persist user profile
       await tokenStorage.saveUserRaw(authResponse.user.toJson());
@@ -129,6 +141,7 @@ class AuthRepositoryImpl implements AuthRepository {
     String? referredBy,
   }) async {
     try {
+      final deviceId = await tokenStorage.getOrCreateDeviceId();
       final authResponse = await remoteDataSource.register(
         RegisterRequest(
           name: name,
@@ -140,6 +153,7 @@ class AuthRepositoryImpl implements AuthRepository {
           presentAddress: presentAddress,
           permanentAddress: permanentAddress,
           referredBy: referredBy,
+          deviceId: deviceId,
         ),
       );
 
@@ -147,6 +161,9 @@ class AuthRepositoryImpl implements AuthRepository {
         accessToken: authResponse.tokens.accessToken,
         refreshToken: authResponse.tokens.refreshToken,
       );
+      if (authResponse.deviceId != null && authResponse.deviceId!.isNotEmpty) {
+        await tokenStorage.saveDeviceId(authResponse.deviceId!);
+      }
 
       await tokenStorage.saveUserRaw(authResponse.user.toJson());
 
@@ -196,6 +213,9 @@ class AuthRepositoryImpl implements AuthRepository {
                 ? newTokens.refreshToken
                 : refresh,
           );
+          if (newTokens.deviceId != null && newTokens.deviceId!.isNotEmpty) {
+            await tokenStorage.saveDeviceId(newTokens.deviceId!);
+          }
           return true;
         }
       } catch (_) {
@@ -273,5 +293,30 @@ class AuthRepositoryImpl implements AuthRepository {
     );
     await tokenStorage.saveUserRaw(updatedUser.toJson());
     return updatedUser;
+  }
+
+  @override
+  Future<List<DeviceSessionModel>> getSessions() async {
+    return await remoteDataSource.getSessions();
+  }
+
+  @override
+  Future<void> terminateSession(String deviceId) async {
+    await remoteDataSource.terminateSession(deviceId);
+  }
+
+  @override
+  Future<void> terminateAllSessions() async {
+    await remoteDataSource.terminateAllSessions();
+  }
+
+  @override
+  Future<void> clearLocalSession() async {
+    await tokenStorage.clearAll();
+  }
+
+  @override
+  Future<String?> getCurrentDeviceId() async {
+    return await tokenStorage.getDeviceId();
   }
 }

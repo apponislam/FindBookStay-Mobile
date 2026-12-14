@@ -70,7 +70,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get done => 'সম্পন্ন';
 
   @override
-  String get retry => 'পুনরায় চেষ্টা';
+  String get retry => 'আবার চেষ্টা করুন';
 
   @override
   String get viewAll => 'সব দেখুন';
@@ -663,4 +663,76 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get goToSignIn => 'সাইন ইন-এ যান';
+
+  @override
+  String get accountSecurity => 'অ্যাকাউন্ট নিরাপত্তা ও ডিভাইস';
+
+  @override
+  String get accountSecuritySubtitle =>
+      'সক্রিয় সেশন ও লগইন করা ডিভাইস পরিচালনা করুন';
+
+  @override
+  String get activeDevicesTitle => 'সক্রিয় ডিভাইসসমূহ';
+
+  @override
+  String get activeDevicesHeaderDesc =>
+      'আপনার ফাইন্ডবুকস্টে অ্যাকাউন্টে বর্তমানে লগইন করা ডিভাইসসমূহ। অপরিচিত কোনো সেশন দেখলে তা বাতিল করুন।';
+
+  @override
+  String get thisDevice => 'এই ডিভাইস';
+
+  @override
+  String get trustedDevice => 'বিশ্বস্ত';
+
+  @override
+  String lastActiveAt(String time) {
+    return 'সর্বশেষ সক্রিয়: $time';
+  }
+
+  @override
+  String get revokeSession => 'বাতিল করুন';
+
+  @override
+  String get revokeSessionConfirmTitle => 'ডিভাইস সেশন বাতিল করবেন?';
+
+  @override
+  String get revokeSessionConfirmMessage =>
+      'এই ডিভাইসটি সাথে সাথে সাইন আউট হয়ে যাবে এবং পুনরায় সাইন ইন করতে হবে।';
+
+  @override
+  String get revokeCurrentDeviceConfirmMessage =>
+      'এটি আপনার বর্তমান ডিভাইস। এটি বাতিল করলে আপনি সাথে সাথে সাইন আউট হয়ে যাবেন।';
+
+  @override
+  String get terminateAllSessions => 'সব ডিভাইস থেকে সাইন আউট করুন';
+
+  @override
+  String get terminateAllConfirmTitle => 'সব ডিভাইস থেকে সাইন আউট করবেন?';
+
+  @override
+  String get terminateAllConfirmMessage =>
+      'এই ডিভাইসসহ সব ডিভাইসের সক্রিয় সেশন সাথে সাথে বন্ধ হয়ে যাবে।';
+
+  @override
+  String get sessionRevokedSuccess => 'ডিভাইস সেশন সফলভাবে বাতিল করা হয়েছে।';
+
+  @override
+  String get noActiveSessions => 'কোনো সক্রিয় সেশন পাওয়া যায়নি';
+
+  @override
+  String activeSessionsCount(int count) {
+    return '$countটি সক্রিয় সেশন';
+  }
+
+  @override
+  String get radialRent => 'ভাড়া';
+
+  @override
+  String get radialStays => 'স্টে';
+
+  @override
+  String get radialTurfs => 'টার্ফ';
+
+  @override
+  String get radialBuy => 'কিনুন';
 }

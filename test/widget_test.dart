@@ -243,12 +243,26 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: HomeScreen())));
     await tester.pumpAndSettle();
 
-    // Verify all 5 bottom navigation tabs exist
+    // Verify all 4 bottom navigation tabs, center + button, and Inbox header action exist
     expect(find.text('Explore'), findsOneWidget);
     expect(find.text('Saved'), findsOneWidget);
+    expect(find.byKey(const ValueKey('center_radial_menu_button')), findsOneWidget);
     expect(find.text('Bookings'), findsOneWidget);
-    expect(find.text('Inbox'), findsOneWidget);
+    expect(find.byTooltip('Inbox'), findsOneWidget);
     expect(find.text('Account'), findsOneWidget); // In guest mode, label is Account
+
+    // 0. Tap Center + button and verify the 4 radial items open around it
+    await tester.tap(find.byKey(const ValueKey('center_radial_menu_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Rent'), findsOneWidget);
+    expect(find.text('Stays'), findsOneWidget);
+    expect(find.text('Turfs'), findsOneWidget);
+    expect(find.text('Buy'), findsOneWidget);
+
+    // Tap 'Turfs' radial action to close menu and select Sports Turfs category
+    await tester.tap(find.text('Turfs'));
+    await tester.pumpAndSettle();
+    expect(find.text('Turfs'), findsNothing);
 
     // 1. In Guest mode: Check Saved tab displays guest auth gate
     await tester.tap(find.text('Saved'));

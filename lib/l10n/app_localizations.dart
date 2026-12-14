@@ -1327,6 +1327,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go to Sign In'**
   String get goToSignIn;
+
+  /// Account security menu title
+  ///
+  /// In en, this message translates to:
+  /// **'Account Security & Devices'**
+  String get accountSecurity;
+
+  /// Account security menu subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Manage active sessions and signed-in devices'**
+  String get accountSecuritySubtitle;
+
+  /// Active devices screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Active Devices'**
+  String get activeDevicesTitle;
+
+  /// Active devices screen header description
+  ///
+  /// In en, this message translates to:
+  /// **'Devices currently signed in to your FindBookStay account. Revoke any session you don\'t recognize.'**
+  String get activeDevicesHeaderDesc;
+
+  /// Current device badge label
+  ///
+  /// In en, this message translates to:
+  /// **'This Device'**
+  String get thisDevice;
+
+  /// Trusted device badge
+  ///
+  /// In en, this message translates to:
+  /// **'Trusted'**
+  String get trustedDevice;
+
+  /// Last active timestamp label
+  ///
+  /// In en, this message translates to:
+  /// **'Last active: {time}'**
+  String lastActiveAt(String time);
+
+  /// Revoke single session button
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke'**
+  String get revokeSession;
+
+  /// Confirm revoke session dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke Device Session?'**
+  String get revokeSessionConfirmTitle;
+
+  /// Confirm revoke other session dialog message
+  ///
+  /// In en, this message translates to:
+  /// **'This device will be immediately signed out and will need to sign in again.'**
+  String get revokeSessionConfirmMessage;
+
+  /// Confirm revoke current device dialog message
+  ///
+  /// In en, this message translates to:
+  /// **'This is your current device. Revoking it will immediately sign you out.'**
+  String get revokeCurrentDeviceConfirmMessage;
+
+  /// Terminate all sessions button
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Out All Devices'**
+  String get terminateAllSessions;
+
+  /// Confirm terminate all sessions dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Out All Devices?'**
+  String get terminateAllConfirmTitle;
+
+  /// Confirm terminate all sessions dialog message
+  ///
+  /// In en, this message translates to:
+  /// **'All active sessions across every device (including this one) will be terminated immediately.'**
+  String get terminateAllConfirmMessage;
+
+  /// Single session revoked snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Device session revoked successfully.'**
+  String get sessionRevokedSuccess;
+
+  /// Empty sessions title
+  ///
+  /// In en, this message translates to:
+  /// **'No active sessions found'**
+  String get noActiveSessions;
+
+  /// Active sessions count pill
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Active Session(s)'**
+  String activeSessionsCount(int count);
+
+  /// Center radial menu Rent option
+  ///
+  /// In en, this message translates to:
+  /// **'Rent'**
+  String get radialRent;
+
+  /// Center radial menu Stays option
+  ///
+  /// In en, this message translates to:
+  /// **'Stays'**
+  String get radialStays;
+
+  /// Center radial menu Turfs option
+  ///
+  /// In en, this message translates to:
+  /// **'Turfs'**
+  String get radialTurfs;
+
+  /// Center radial menu Buy option
+  ///
+  /// In en, this message translates to:
+  /// **'Buy'**
+  String get radialBuy;
 }
 
 class _AppLocalizationsDelegate

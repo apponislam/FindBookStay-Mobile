@@ -2,29 +2,107 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/navigation/app_navigator.dart';
 import '../../../../core/services/auth_service.dart';
+import '../../../../core/services/session_coordinator.dart';
+import '../../../../core/services/socket_service.dart';
+import '../../../../core/storage/token_storage.dart';
 import '../../../../services/notification_service.dart';
+import '../../data/models/device_session_model.dart';
 import '../../data/models/register_request.dart';
 import '../../data/models/user_model.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../domain/auth_state.dart';
 import '../providers/auth_providers.dart';
 
-/// Riverpod Notifier orchestrating authentication business logic and state.
+/// Riverpod Notifier orchestrating authentication business logic, device sessions,
+/// and real-time revocation state.
 class AuthController extends Notifier<AuthState> {
   late final AuthRepository _authRepository;
+  late final TokenStorage _tokenStorage;
+  bool _isHandlingRevocation = false;
 
   @override
   AuthState build() {
     _authRepository = ref.watch(authRepositoryProvider);
+    _tokenStorage = ref.watch(tokenStorageProvider);
+
+    SessionCoordinator.onSessionExpired = handleSessionRevoked;
+    ref.onDispose(() {
+      if (SessionCoordinator.onSessionExpired == handleSessionRevoked) {
+        SessionCoordinator.onSessionExpired = null;
+      }
+      SocketService.instance.disconnect();
+    });
+
     Future.microtask(() => checkAuthStatus());
     return AuthState.initial();
+  }
+
+  /// Connects the authenticated Socket.IO client to listen for `session_revoked`.
+  Future<void> _connectSocketIfAuthenticated(UserModel user) async {
+    if (user.isGuest || user.id.isEmpty) return;
+    try {
+      final accessToken = await _tokenStorage.getAccessToken();
+      if (accessToken == null || accessToken.isEmpty) return;
+      final deviceId = await _tokenStorage.getOrCreateDeviceId();
+
+      SocketService.instance.connect(
+        accessToken: accessToken,
+        userId: user.id,
+        deviceId: deviceId,
+        onSessionRevoked: (payload) {
+          handleSessionRevoked(payload.message);
+        },
+      );
+    } catch (e) {
+      debugPrint('⚠️ [AuthController] Socket connect skipped: $e');
+    }
+  }
+
+  /// Immediate forced sign-out triggered by HTTP 401 revocation/refresh failure
+  /// or real-time Socket.IO `session_revoked` event.
+  Future<void> handleSessionRevoked([String? message]) async {
+    if (_isHandlingRevocation) return;
+    _isHandlingRevocation = true;
+
+    final wasLoggedIn =
+        state.isAuthenticated ||
+        (state.user != null && !state.user!.isGuest) ||
+        AuthService.instance.isLoggedIn;
+
+    try {
+      SocketService.instance.disconnect();
+      await _authRepository.clearLocalSession();
+      try {
+        await NotificationService.instance.unregisterDevice();
+      } catch (_) {}
+
+      if (ref.mounted) {
+        state = AuthState.unauthenticated();
+        _syncWithAuthService(UserModel.guest, isLoggedIn: false);
+      }
+
+      if (wasLoggedIn) {
+        AppNavigator.showToast(
+          (message != null && message.trim().isNotEmpty)
+              ? message
+              : 'Your session was signed out or expired. Please sign in again.',
+        );
+        AppNavigator.redirectToSignIn();
+      }
+    } finally {
+      _isHandlingRevocation = false;
+    }
   }
 
   /// Initialize and check persistent session on launch
   Future<void> checkAuthStatus() async {
     state = AuthState.loading(state.user);
     try {
+      // Ensure stable persistent device ID is initialized early
+      await _tokenStorage.getOrCreateDeviceId().catchError((_) => '');
+
       final isAuth = await _authRepository.isAuthenticated();
       if (!ref.mounted) return;
       if (isAuth) {
@@ -33,6 +111,7 @@ class AuthController extends Notifier<AuthState> {
         if (cachedUser != null) {
           state = AuthState.authenticated(cachedUser);
           _syncWithAuthService(cachedUser, isLoggedIn: true);
+          _connectSocketIfAuthenticated(cachedUser);
 
           // Synchronize FCM token in background if user is returning
           NotificationService.instance.getFcmToken().then((token) {
@@ -46,6 +125,7 @@ class AuthController extends Notifier<AuthState> {
             if (ref.mounted) {
               state = AuthState.authenticated(freshUser);
               _syncWithAuthService(freshUser, isLoggedIn: true);
+              _connectSocketIfAuthenticated(freshUser);
             }
           }).catchError((_) {});
           return;
@@ -56,6 +136,7 @@ class AuthController extends Notifier<AuthState> {
             if (!ref.mounted) return;
             state = AuthState.authenticated(serverUser);
             _syncWithAuthService(serverUser, isLoggedIn: true);
+            _connectSocketIfAuthenticated(serverUser);
             return;
           } catch (_) {}
         }
@@ -96,6 +177,7 @@ class AuthController extends Notifier<AuthState> {
       if (!ref.mounted) return true;
       state = AuthState.authenticated(user);
       _syncWithAuthService(user, isLoggedIn: true);
+      _connectSocketIfAuthenticated(user);
 
       // 3. Ensure token is registered on the dedicated endpoint as well
       if (fcmToken != null && fcmToken.isNotEmpty) {
@@ -154,6 +236,7 @@ class AuthController extends Notifier<AuthState> {
       if (!ref.mounted) return true;
       state = AuthState.authenticated(user);
       _syncWithAuthService(user, isLoggedIn: true);
+      _connectSocketIfAuthenticated(user);
       return true;
     } on AppException catch (e) {
       if (!ref.mounted) return false;
@@ -166,10 +249,11 @@ class AuthController extends Notifier<AuthState> {
     }
   }
 
-  /// Sign out, cleaning up device token on backend
+  /// Sign out, cleaning up device token and socket connection
   Future<void> logout() async {
     state = AuthState.loading(state.user);
     try {
+      SocketService.instance.disconnect();
       String? fcmToken;
       try {
         fcmToken = NotificationService.instance.fcmToken;
@@ -346,6 +430,42 @@ class AuthController extends Notifier<AuthState> {
       state = AuthState.error('Failed to update profile. Please try again.', state.user);
       rethrow;
     }
+  }
+
+  /// Fetch active device sessions via `GET /api/v1/auth/sessions`
+  Future<List<DeviceSessionModel>> getActiveSessions() async {
+    return await _authRepository.getSessions();
+  }
+
+  /// Revoke a specific device session via `DELETE /api/v1/auth/sessions/:deviceId`
+  /// If revoking the current device, triggers local sign out and redirect to Sign In.
+  Future<void> terminateSession(
+    String deviceId, {
+    bool isCurrentDevice = false,
+  }) async {
+    final currentDeviceId = await _authRepository.getCurrentDeviceId();
+    final revokingSelf =
+        isCurrentDevice ||
+        (currentDeviceId != null &&
+            currentDeviceId.isNotEmpty &&
+            currentDeviceId == deviceId);
+
+    await _authRepository.terminateSession(deviceId);
+
+    if (revokingSelf) {
+      await handleSessionRevoked(
+        'This device session has been terminated. Please sign in again.',
+      );
+    }
+  }
+
+  /// Revoke all active device sessions via `POST /api/v1/auth/sessions/terminate-all`
+  /// and trigger local sign out and redirect to Sign In.
+  Future<void> terminateAllSessions() async {
+    await _authRepository.terminateAllSessions();
+    await handleSessionRevoked(
+      'All active sessions have been terminated. Please sign in again.',
+    );
   }
 
   /// Clear any error message

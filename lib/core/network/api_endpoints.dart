@@ -18,6 +18,11 @@ abstract class ApiEndpoints {
   static const String authResetPassword = '$apiVersion/auth/reset-password';
   static const String authUpdateProfile = '$apiVersion/auth/profile';
   static const String authFcmToken = '$apiVersion/auth/fcm-token';
+  static const String authSessions = '$apiVersion/auth/sessions';
+  static String authSessionById(String deviceId) =>
+      '$apiVersion/auth/sessions/$deviceId';
+  static const String authTerminateAllSessions =
+      '$apiVersion/auth/sessions/terminate-all';
 
   // Properties & Stays
   static const String properties = '$apiVersion/properties';

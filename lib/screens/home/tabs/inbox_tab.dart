@@ -17,6 +17,7 @@ class InboxTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context);
+    final canPop = Navigator.of(context).canPop();
 
     return ListenableBuilder(
       listenable: AuthService.instance,
@@ -26,6 +27,19 @@ class InboxTab extends StatelessWidget {
         if (!isLoggedIn) {
           return Scaffold(
             backgroundColor: isDark ? AppColors.darkBackground : AppColors.background,
+            appBar: canPop
+                ? AppBar(
+                    backgroundColor: Colors.transparent,
+                    elevation: 0,
+                    leading: IconButton(
+                      icon: Icon(
+                        Icons.arrow_back_rounded,
+                        color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                      ),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  )
+                : null,
             body: SafeArea(
               child: GuestAuthGateCard(
                 icon: Icons.chat_bubble_rounded,

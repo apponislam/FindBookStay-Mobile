@@ -5,6 +5,7 @@ import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/dio_client.dart';
 import '../models/auth_response_model.dart';
 import '../models/auth_tokens_model.dart';
+import '../models/device_session_model.dart';
 import '../models/login_request.dart';
 import '../models/register_request.dart';
 import '../models/user_model.dart';
@@ -19,6 +20,9 @@ abstract class AuthRemoteDataSource {
   Future<void> removeFcmToken(String fcmToken);
   Future<UserModel> getCurrentUser();
   Future<UserModel> updateProfile(Map<String, dynamic> data, {String? imageFilePath});
+  Future<List<DeviceSessionModel>> getSessions();
+  Future<void> terminateSession(String deviceId);
+  Future<void> terminateAllSessions();
   Future<void> forgotPassword(String email);
   Future<bool> verifyOtp({required String email, required String otp});
   Future<void> resendOtp(String email);
@@ -42,6 +46,13 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     final response = await dioClient.post(
       ApiEndpoints.authLogin,
       data: request.toJson(),
+      options: Options(
+        extra: const {'withCredentials': true},
+        headers: {
+          if (request.deviceId != null && request.deviceId!.isNotEmpty)
+            'x-device-id': request.deviceId!,
+        },
+      ),
     );
 
     return AuthResponseModel.fromResponse(response);
@@ -52,6 +63,13 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     final response = await dioClient.post(
       ApiEndpoints.authRegister,
       data: request.toJson(),
+      options: Options(
+        extra: const {'withCredentials': true},
+        headers: {
+          if (request.deviceId != null && request.deviceId!.isNotEmpty)
+            'x-device-id': request.deviceId!,
+        },
+      ),
     );
 
     return AuthResponseModel.fromResponse(response);
@@ -63,6 +81,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       ApiEndpoints.authRefreshToken,
       data: {'refreshToken': refreshToken},
       options: Options(
+        extra: const {'withCredentials': true},
         headers: {
           'Cookie': 'refreshToken=$refreshToken',
         },
@@ -80,6 +99,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
           refreshToken: match.group(1) ?? refreshToken,
           tokenType: tokens.tokenType,
           expiresIn: tokens.expiresIn,
+          deviceId: tokens.deviceId,
         );
       }
     }
@@ -89,6 +109,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
             refreshToken: refreshToken,
             tokenType: tokens.tokenType,
             expiresIn: tokens.expiresIn,
+            deviceId: tokens.deviceId,
           )
         : tokens;
   }
@@ -182,6 +203,32 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         ? responseData['data'] as Map<String, dynamic>
         : responseData;
     return UserModel.fromJson(userData);
+  }
+
+  @override
+  Future<List<DeviceSessionModel>> getSessions() async {
+    final response = await dioClient.get(ApiEndpoints.authSessions);
+    final responseData = response.data is Map<String, dynamic>
+        ? response.data as Map<String, dynamic>
+        : <String, dynamic>{};
+    final rawList = responseData['data'];
+    if (rawList is List) {
+      return rawList
+          .whereType<Map>()
+          .map((item) => DeviceSessionModel.fromJson(Map<String, dynamic>.from(item)))
+          .toList();
+    }
+    return const [];
+  }
+
+  @override
+  Future<void> terminateSession(String deviceId) async {
+    await dioClient.delete(ApiEndpoints.authSessionById(deviceId));
+  }
+
+  @override
+  Future<void> terminateAllSessions() async {
+    await dioClient.post(ApiEndpoints.authTerminateAllSessions);
   }
 
   @override

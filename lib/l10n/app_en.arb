@@ -855,5 +855,104 @@
   "goToSignIn": "Go to Sign In",
   "@goToSignIn": {
     "description": "Go to sign in button"
+  },
+
+  "accountSecurity": "Account Security & Devices",
+  "@accountSecurity": {
+    "description": "Account security menu title"
+  },
+  "accountSecuritySubtitle": "Manage active sessions and signed-in devices",
+  "@accountSecuritySubtitle": {
+    "description": "Account security menu subtitle"
+  },
+  "activeDevicesTitle": "Active Devices",
+  "@activeDevicesTitle": {
+    "description": "Active devices screen title"
+  },
+  "activeDevicesHeaderDesc": "Devices currently signed in to your FindBookStay account. Revoke any session you don't recognize.",
+  "@activeDevicesHeaderDesc": {
+    "description": "Active devices screen header description"
+  },
+  "thisDevice": "This Device",
+  "@thisDevice": {
+    "description": "Current device badge label"
+  },
+  "trustedDevice": "Trusted",
+  "@trustedDevice": {
+    "description": "Trusted device badge"
+  },
+  "lastActiveAt": "Last active: {time}",
+  "@lastActiveAt": {
+    "description": "Last active timestamp label",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "revokeSession": "Revoke",
+  "@revokeSession": {
+    "description": "Revoke single session button"
+  },
+  "revokeSessionConfirmTitle": "Revoke Device Session?",
+  "@revokeSessionConfirmTitle": {
+    "description": "Confirm revoke session dialog title"
+  },
+  "revokeSessionConfirmMessage": "This device will be immediately signed out and will need to sign in again.",
+  "@revokeSessionConfirmMessage": {
+    "description": "Confirm revoke other session dialog message"
+  },
+  "revokeCurrentDeviceConfirmMessage": "This is your current device. Revoking it will immediately sign you out.",
+  "@revokeCurrentDeviceConfirmMessage": {
+    "description": "Confirm revoke current device dialog message"
+  },
+  "terminateAllSessions": "Sign Out All Devices",
+  "@terminateAllSessions": {
+    "description": "Terminate all sessions button"
+  },
+  "terminateAllConfirmTitle": "Sign Out All Devices?",
+  "@terminateAllConfirmTitle": {
+    "description": "Confirm terminate all sessions dialog title"
+  },
+  "terminateAllConfirmMessage": "All active sessions across every device (including this one) will be terminated immediately.",
+  "@terminateAllConfirmMessage": {
+    "description": "Confirm terminate all sessions dialog message"
+  },
+  "sessionRevokedSuccess": "Device session revoked successfully.",
+  "@sessionRevokedSuccess": {
+    "description": "Single session revoked snackbar"
+  },
+  "noActiveSessions": "No active sessions found",
+  "@noActiveSessions": {
+    "description": "Empty sessions title"
+  },
+  "retry": "Retry",
+  "@retry": {
+    "description": "Retry button label"
+  },
+  "activeSessionsCount": "{count} Active Session(s)",
+  "@activeSessionsCount": {
+    "description": "Active sessions count pill",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "radialRent": "Rent",
+  "@radialRent": {
+    "description": "Center radial menu Rent option"
+  },
+  "radialStays": "Stays",
+  "@radialStays": {
+    "description": "Center radial menu Stays option"
+  },
+  "radialTurfs": "Turfs",
+  "@radialTurfs": {
+    "description": "Center radial menu Turfs option"
+  },
+  "radialBuy": "Buy",
+  "@radialBuy": {
+    "description": "Center radial menu Buy option"
   }
 }

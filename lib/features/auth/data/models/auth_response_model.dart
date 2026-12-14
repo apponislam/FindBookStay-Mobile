@@ -3,12 +3,17 @@ import 'package:dio/dio.dart';
 import 'auth_tokens_model.dart';
 import 'user_model.dart';
 
-/// Aggregates user profile and JWT tokens returned by authentication endpoints.
+/// Aggregates user profile, deviceId, and JWT tokens returned by authentication endpoints.
 class AuthResponseModel {
   final UserModel user;
   final AuthTokensModel tokens;
+  final String? deviceId;
 
-  const AuthResponseModel({required this.user, required this.tokens});
+  const AuthResponseModel({
+    required this.user,
+    required this.tokens,
+    this.deviceId,
+  });
 
   factory AuthResponseModel.fromResponse(Response response) {
     final responseData = response.data is Map<String, dynamic>
@@ -58,11 +63,16 @@ class AuthResponseModel {
       }
     }
 
+    final deviceId = json['deviceId']?.toString() ??
+        dataMap?['deviceId']?.toString();
+
     return AuthResponseModel(
       user: UserModel.fromJson(userData),
+      deviceId: deviceId,
       tokens: AuthTokensModel(
         accessToken: accessToken,
         refreshToken: refreshToken,
+        deviceId: deviceId,
         tokenType: json['tokenType'] as String? ??
             dataMap?['tokenType'] as String? ??
             'Bearer',
@@ -71,6 +81,10 @@ class AuthResponseModel {
   }
 
   Map<String, dynamic> toJson() {
-    return {'user': user.toJson(), 'tokens': tokens.toJson()};
+    return {
+      'user': user.toJson(),
+      'tokens': tokens.toJson(),
+      if (deviceId != null) 'deviceId': deviceId,
+    };
   }
 }

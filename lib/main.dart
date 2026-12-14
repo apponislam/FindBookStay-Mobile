@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/config/env_config.dart';
 import 'core/localization/locale_controller.dart';
+import 'core/navigation/app_navigator.dart';
 import 'core/services/auth_service.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
@@ -64,6 +65,8 @@ class FindBookStayApp extends ConsumerWidget {
     return MaterialApp(
       title: 'FindBookStay',
       debugShowCheckedModeBanner: false,
+      navigatorKey: AppNavigator.navigatorKey,
+      scaffoldMessengerKey: AppNavigator.scaffoldMessengerKey,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: themeMode,

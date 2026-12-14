@@ -8,14 +8,15 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/theme_controller.dart';
 import '../../features/auth/presentation/providers/auth_providers.dart';
 import '../../l10n/app_localizations.dart';
+import 'providers/home_providers.dart';
 import 'tabs/bookings_tab.dart';
 import 'tabs/explore_tab.dart';
-import 'tabs/inbox_tab.dart';
 import 'tabs/profile_tab.dart';
 import 'tabs/saved_tab.dart';
+import 'widgets/radial_center_menu.dart';
 
-/// Main destination screen featuring an elevated, smoothly animated bottom navigation bar.
-/// Dynamically adapts tabs, badges, and capabilities for Signed-In vs Guest users.
+/// Main destination screen featuring a sculpted bottom navigation bar with a
+/// center `+` radial hub that fans out 4 quick marketplace categories in a ring.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -23,12 +24,20 @@ class HomeScreen extends ConsumerStatefulWidget {
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends ConsumerState<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen>
+    with SingleTickerProviderStateMixin {
   int _currentIndex = 0;
+  bool _isRadialMenuOpen = false;
+  late final AnimationController _radialController;
 
   @override
   void initState() {
     super.initState();
+    _radialController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 360),
+      reverseDuration: const Duration(milliseconds: 260),
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         ScaffoldMessenger.of(context).clearSnackBars();
@@ -36,18 +45,53 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
   }
 
+  @override
+  void dispose() {
+    _radialController.dispose();
+    super.dispose();
+  }
+
   final List<Widget> _tabs = const [
     ExploreTab(),
     SavedTab(),
     BookingsTab(),
-    InboxTab(),
     ProfileTab(),
   ];
 
   void _onTabSelected(int index) {
+    if (_isRadialMenuOpen) {
+      _closeRadialMenu();
+    }
     if (_currentIndex == index) return;
     HapticFeedback.selectionClick();
     setState(() => _currentIndex = index);
+  }
+
+  void _toggleRadialMenu() {
+    HapticFeedback.mediumImpact();
+    if (_isRadialMenuOpen) {
+      _closeRadialMenu();
+    } else {
+      setState(() => _isRadialMenuOpen = true);
+      _radialController.forward();
+    }
+  }
+
+  void _closeRadialMenu() {
+    if (!_isRadialMenuOpen) return;
+    setState(() => _isRadialMenuOpen = false);
+    _radialController.reverse();
+  }
+
+  void _onRadialActionTap(RadialMenuAction action) {
+    HapticFeedback.selectionClick();
+    _closeRadialMenu();
+    ref
+        .read(selectedExploreCategoryProvider.notifier)
+        .selectCategory(action.categoryIndex);
+    if (_currentIndex != 0) {
+      setState(() => _currentIndex = 0);
+    }
   }
 
   @override
@@ -55,6 +99,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final riverpodAuth = ref.watch(isAuthenticatedProvider);
     ref.watch(themeModeProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bottomSafePadding = MediaQuery.of(context).padding.bottom;
 
     return ListenableBuilder(
       listenable: AuthService.instance,
@@ -62,84 +107,121 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         final isLoggedIn = riverpodAuth || AuthService.instance.isLoggedIn;
         final l10n = AppLocalizations.of(context);
 
-        return Scaffold(
-          backgroundColor: isDark ? AppColors.darkBackground : AppColors.background,
-          body: IndexedStack(
-            index: _currentIndex,
-            children: _tabs,
+        final radialActions = [
+          RadialMenuAction(
+            label: l10n?.radialRent ?? 'Rent',
+            icon: Icons.home_work_rounded,
+            gradientColors: const [Color(0xFF10B981), Color(0xFF047857)],
+            categoryIndex: 1,
           ),
-          bottomNavigationBar: Container(
-            decoration: BoxDecoration(
-              color: isDark ? AppColors.darkCard : AppColors.surfaceCard,
-              border: Border(
-                top: BorderSide(
-                  color: isDark ? AppColors.darkBorder : AppColors.border,
-                  width: 1.0,
+          RadialMenuAction(
+            label: l10n?.radialStays ?? 'Stays',
+            icon: Icons.hotel_rounded,
+            gradientColors: const [Color(0xFFF59E0B), Color(0xFFD97706)],
+            categoryIndex: 2,
+          ),
+          RadialMenuAction(
+            label: l10n?.radialTurfs ?? 'Turfs',
+            icon: Icons.sports_soccer_rounded,
+            gradientColors: const [Color(0xFF2DD4BF), Color(0xFF0F766E)],
+            categoryIndex: 3,
+          ),
+          RadialMenuAction(
+            label: l10n?.radialBuy ?? 'Buy',
+            icon: Icons.real_estate_agent_rounded,
+            gradientColors: const [Color(0xFF38BDF8), Color(0xFF0284C7)],
+            categoryIndex: 4,
+          ),
+        ];
+
+        return PopScope(
+          canPop: !_isRadialMenuOpen,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && _isRadialMenuOpen) {
+              _closeRadialMenu();
+            }
+          },
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Scaffold(
+                backgroundColor:
+                    isDark ? AppColors.darkBackground : AppColors.background,
+                body: IndexedStack(
+                  index: _currentIndex,
+                  children: _tabs,
+                ),
+                bottomNavigationBar: CustomPaint(
+                  painter: CurvedNotchedBarPainter(
+                    backgroundColor:
+                        isDark ? AppColors.darkCard : AppColors.surfaceCard,
+                    borderColor:
+                        isDark ? AppColors.darkBorder : AppColors.border,
+                    shadowColor: isDark
+                        ? Colors.black.withValues(alpha: 0.45)
+                        : AppColors.primaryDark.withValues(alpha: 0.14),
+                  ),
+                  child: SafeArea(
+                    top: false,
+                    child: SizedBox(
+                      height: 70,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          _NavBarItem(
+                            index: 0,
+                            label: l10n?.navExplore ?? 'Explore',
+                            activeIcon: Icons.explore_rounded,
+                            inactiveIcon: Icons.explore_outlined,
+                            isSelected: _currentIndex == 0,
+                            onTap: () => _onTabSelected(0),
+                          ),
+                          _NavBarItem(
+                            index: 1,
+                            label: l10n?.navSaved ?? 'Saved',
+                            activeIcon: Icons.favorite_rounded,
+                            inactiveIcon: Icons.favorite_outline_rounded,
+                            isSelected: _currentIndex == 1,
+                            onTap: () => _onTabSelected(1),
+                          ),
+                          const SizedBox(width: 78),
+                          _NavBarItem(
+                            index: 2,
+                            label: l10n?.navBookings ?? 'Bookings',
+                            activeIcon: Icons.calendar_month_rounded,
+                            inactiveIcon: Icons.calendar_month_outlined,
+                            isSelected: _currentIndex == 2,
+                            onTap: () => _onTabSelected(2),
+                          ),
+                          _NavBarItem(
+                            index: 3,
+                            label: l10n?.navProfile ??
+                                (isLoggedIn ? 'Profile' : 'Account'),
+                            activeIcon: Icons.person_rounded,
+                            inactiveIcon: Icons.person_outline_rounded,
+                            isSelected: _currentIndex == 3,
+                            onTap: () => _onTabSelected(3),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: isDark
-                      ? Colors.black.withValues(alpha: 0.35)
-                      : AppColors.primaryDark.withValues(alpha: 0.08),
-                  blurRadius: 18,
-                  offset: const Offset(0, -4),
-                ),
-              ],
-            ),
-            child: SafeArea(
-              top: false,
-              child: SizedBox(
-                height: 70,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    _NavBarItem(
-                      index: 0,
-                      label: l10n?.navExplore ?? 'Explore',
-                      activeIcon: Icons.explore_rounded,
-                      inactiveIcon: Icons.explore_outlined,
-                      isSelected: _currentIndex == 0,
-                      onTap: () => _onTabSelected(0),
-                    ),
-                    _NavBarItem(
-                      index: 1,
-                      label: l10n?.navSaved ?? 'Saved',
-                      activeIcon: Icons.favorite_rounded,
-                      inactiveIcon: Icons.favorite_outline_rounded,
-                      isSelected: _currentIndex == 1,
-                      onTap: () => _onTabSelected(1),
-                    ),
-                    _NavBarItem(
-                      index: 2,
-                      label: l10n?.navBookings ?? 'Bookings',
-                      activeIcon: Icons.calendar_month_rounded,
-                      inactiveIcon: Icons.calendar_month_outlined,
-                      isSelected: _currentIndex == 2,
-                      onTap: () => _onTabSelected(2),
-                    ),
-                    _NavBarItem(
-                      index: 3,
-                      label: l10n?.navInbox ?? 'Inbox',
-                      activeIcon: Icons.chat_bubble_rounded,
-                      inactiveIcon: Icons.chat_bubble_outline_rounded,
-                      badgeCount: isLoggedIn ? 2 : 0,
-                      isSelected: _currentIndex == 3,
-                      onTap: () => _onTabSelected(3),
-                    ),
-                    _NavBarItem(
-                      index: 4,
-                      label: l10n?.navProfile ?? (isLoggedIn ? 'Profile' : 'Account'),
-                      activeIcon: Icons.person_rounded,
-                      inactiveIcon: Icons.person_outline_rounded,
-                      isSelected: _currentIndex == 4,
-                      onTap: () => _onTabSelected(4),
-                    ),
-                  ],
-                ),
+
+              // Center `+` Radial Hub & 4 Orbital Actions
+              RadialCenterMenuOverlay(
+                animation: _radialController,
+                isOpen: _isRadialMenuOpen,
+                isDark: isDark,
+                bottomSafePadding: bottomSafePadding,
+                actions: radialActions,
+                onToggle: _toggleRadialMenu,
+                onDismiss: _closeRadialMenu,
+                onActionTap: _onRadialActionTap,
               ),
-            ),
+            ],
           ),
         );
       },
@@ -156,7 +238,6 @@ class _NavBarItem extends StatefulWidget {
   final String label;
   final IconData activeIcon;
   final IconData inactiveIcon;
-  final int badgeCount;
   final bool isSelected;
   final VoidCallback onTap;
 
@@ -167,7 +248,6 @@ class _NavBarItem extends StatefulWidget {
     required this.inactiveIcon,
     required this.isSelected,
     required this.onTap,
-    this.badgeCount = 0,
   });
 
   @override
@@ -273,41 +353,6 @@ class _NavBarItemState extends State<_NavBarItem> {
                           ),
                         ),
                       ),
-
-                      // Notification Badge
-                      if (widget.badgeCount > 0)
-                        Positioned(
-                          top: isSelected ? -3 : -2,
-                          right: isSelected ? -3 : -4,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 5,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.accent,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: isDark ? AppColors.darkCard : Colors.white,
-                                width: 1.5,
-                              ),
-                            ),
-                            constraints: const BoxConstraints(
-                              minWidth: 16,
-                              minHeight: 16,
-                            ),
-                            child: Center(
-                              child: Text(
-                                '${widget.badgeCount}',
-                                style: GoogleFonts.plusJakartaSans(
-                                  color: AppColors.primaryDark,
-                                  fontSize: 9.0,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
                     ],
                   ),
                 ),

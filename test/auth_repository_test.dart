@@ -2,6 +2,7 @@ import 'package:findbookstay/core/storage/token_storage.dart';
 import 'package:findbookstay/features/auth/data/datasources/auth_remote_datasource.dart';
 import 'package:findbookstay/features/auth/data/models/auth_response_model.dart';
 import 'package:findbookstay/features/auth/data/models/auth_tokens_model.dart';
+import 'package:findbookstay/features/auth/data/models/device_session_model.dart';
 import 'package:findbookstay/features/auth/data/models/login_request.dart';
 import 'package:findbookstay/features/auth/data/models/register_request.dart';
 import 'package:findbookstay/features/auth/data/models/user_model.dart';
@@ -108,6 +109,22 @@ class MockAuthRemoteDataSource implements AuthRemoteDataSource {
     required String newPassword,
     required String otp,
   }) async {}
+
+  @override
+  Future<List<DeviceSessionModel>> getSessions() async => const [
+        DeviceSessionModel(
+          deviceId: 'dev_01',
+          userAgent: 'FindBookStay Mobile (Android)',
+          ipAddress: '103.10.20.1',
+          isCurrentDevice: true,
+        ),
+      ];
+
+  @override
+  Future<void> terminateSession(String deviceId) async {}
+
+  @override
+  Future<void> terminateAllSessions() async {}
 }
 
 void main() {
