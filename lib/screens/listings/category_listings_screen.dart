@@ -35,7 +35,7 @@ class _CategoryListingsScreenState
   late int _categoryIndex;
   String? _selectedCity;
   String? _selectedSubType;
-  num? _maxBudget;
+  late RangeValues _budgetRange;
   bool _verifiedOnly = false;
   ExploreSortOption _sortOption = ExploreSortOption.newest;
 
@@ -52,10 +52,22 @@ class _CategoryListingsScreenState
     'Khulna',
   ];
 
+  double get _budgetMaxLimit => switch (_categoryIndex) {
+        1 => 100000,
+        2 => 30000,
+        3 => 10000,
+        4 => 50000000,
+        _ => 100000,
+      };
+
+  bool get _hasCustomBudget =>
+      _budgetRange.start > 0 || _budgetRange.end < _budgetMaxLimit;
+
   @override
   void initState() {
     super.initState();
     _categoryIndex = widget.initialCategoryIndex.clamp(1, 4);
+    _budgetRange = RangeValues(0, _budgetMaxLimit);
     Future.microtask(_fetchCategoryItems);
   }
 
@@ -122,19 +134,15 @@ class _CategoryListingsScreenState
         _ => const [],
       };
 
-  List<num> _budgetOptions(int categoryIndex) => switch (categoryIndex) {
-        1 => const [15000, 30000, 60000],
-        2 => const [4000, 8000, 15000],
-        3 => const [2000, 3500, 5000],
-        4 => const [5000000, 10000000, 20000000],
-        _ => const [10000, 30000],
-      };
-
   List<ExploreListingItem> get _filteredItems {
     final query = _searchController.text.trim().toLowerCase();
     final filtered = _allFetched.where((item) {
       if (_verifiedOnly && !item.isVerified) return false;
-      if (_maxBudget != null && item.price > _maxBudget!) return false;
+      if (_hasCustomBudget) {
+        if (item.price < _budgetRange.start || item.price > _budgetRange.end) {
+          return false;
+        }
+      }
       if (_selectedSubType != null &&
           item.subTypeLabel.toLowerCase() != _selectedSubType!.toLowerCase()) {
         return false;
@@ -183,7 +191,7 @@ class _CategoryListingsScreenState
     setState(() {
       _selectedCity = null;
       _selectedSubType = null;
-      _maxBudget = null;
+      _budgetRange = RangeValues(0, _budgetMaxLimit);
       _verifiedOnly = false;
       _sortOption = ExploreSortOption.newest;
     });
@@ -195,11 +203,11 @@ class _CategoryListingsScreenState
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final localeCode = Localizations.localeOf(context).languageCode;
     final subTypes = _subTypeOptions(_categoryIndex);
-    final budgets = _budgetOptions(_categoryIndex);
+    final maxBound = _budgetMaxLimit;
 
     String? tempCity = _selectedCity;
     String? tempSubType = _selectedSubType;
-    num? tempBudget = _maxBudget;
+    RangeValues tempBudgetRange = _budgetRange;
     bool tempVerified = _verifiedOnly;
     ExploreSortOption tempSort = _sortOption;
 
@@ -213,24 +221,30 @@ class _CategoryListingsScreenState
               isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
           final textSecondary =
               isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
+          final bool isAnyBudget =
+              tempBudgetRange.start <= 0 && tempBudgetRange.end >= maxBound;
 
-          return Container(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.of(ctx).size.height * 0.85,
-            ),
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
-            decoration: BoxDecoration(
-              color: isDark ? AppColors.darkCard : Colors.white,
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(28)),
-            ),
-            child: SafeArea(
-              top: false,
-              child: SingleChildScrollView(
+          return Material(
+            color: isDark ? AppColors.darkCard : Colors.white,
+            borderRadius:
+                const BorderRadius.vertical(top: Radius.circular(28)),
+            clipBehavior: Clip.antiAlias,
+            child: Container(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(ctx).size.height * 0.86,
+              ),
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+              child: SafeArea(
+                top: false,
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
                     Center(
                       child: Container(
                         width: 40,
@@ -261,7 +275,7 @@ class _CategoryListingsScreenState
                             setModalState(() {
                               tempCity = null;
                               tempSubType = null;
-                              tempBudget = null;
+                              tempBudgetRange = RangeValues(0, maxBound);
                               tempVerified = false;
                               tempSort = ExploreSortOption.newest;
                             });
@@ -399,36 +413,75 @@ class _CategoryListingsScreenState
                     ),
                     const SizedBox(height: 18),
 
-                    // Budget Range
-                    Text(
-                      l10n?.budgetRangeLabel ?? 'Max Budget',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        color: textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
+                    // Interactive Budget Range Slider
+                    Row(
                       children: [
-                        _SheetFilterChip(
-                          label: l10n?.anyBudget ?? 'Any Budget',
-                          isSelected: tempBudget == null,
-                          onTap: () => setModalState(() => tempBudget = null),
+                        Text(
+                          l10n?.budgetRangeLabel ?? 'Budget Range',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: textPrimary,
+                          ),
                         ),
-                        ...budgets.map(
-                          (amt) => _SheetFilterChip(
-                            label:
-                                '≤ ${AppFormatters.formatCurrency(amt, locale: localeCode)}',
-                            isSelected: tempBudget == amt,
-                            onTap: () => setModalState(() => tempBudget = amt),
+                        const Spacer(),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? AppColors.darkAccentLight
+                                : AppColors.accentLight,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            isAnyBudget
+                                ? (l10n?.anyBudget ?? 'Any Budget')
+                                : '${AppFormatters.formatCurrency(tempBudgetRange.start.round(), locale: localeCode)} — ${AppFormatters.formatCurrency(tempBudgetRange.end.round(), locale: localeCode)}',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
+                              color:
+                                  isDark ? AppColors.accent : AppColors.primary,
+                            ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 14),
+                    SliderTheme(
+                      data: SliderTheme.of(ctx).copyWith(
+                        activeTrackColor:
+                            isDark ? AppColors.accent : AppColors.primary,
+                        inactiveTrackColor:
+                            isDark ? AppColors.darkBorder : AppColors.border,
+                        thumbColor:
+                            isDark ? AppColors.accent : AppColors.primary,
+                        overlayColor:
+                            AppColors.accent.withValues(alpha: 0.16),
+                      ),
+                      child: RangeSlider(
+                        key: const ValueKey('budget_range_slider'),
+                        values: tempBudgetRange,
+                        min: 0,
+                        max: maxBound,
+                        divisions: 20,
+                        labels: RangeLabels(
+                          AppFormatters.formatCurrency(
+                            tempBudgetRange.start.round(),
+                            locale: localeCode,
+                          ),
+                          AppFormatters.formatCurrency(
+                            tempBudgetRange.end.round(),
+                            locale: localeCode,
+                          ),
+                        ),
+                        onChanged: (values) =>
+                            setModalState(() => tempBudgetRange = values),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
 
                     // Verified Only Toggle
                     SwitchListTile.adaptive(
@@ -481,7 +534,11 @@ class _CategoryListingsScreenState
                         ),
                       ],
                     ),
-                    const SizedBox(height: 22),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
 
                     SizedBox(
                       width: double.infinity,
@@ -492,7 +549,7 @@ class _CategoryListingsScreenState
                           setState(() {
                             _selectedCity = tempCity;
                             _selectedSubType = tempSubType;
-                            _maxBudget = tempBudget;
+                            _budgetRange = tempBudgetRange;
                             _verifiedOnly = tempVerified;
                             _sortOption = tempSort;
                           });
@@ -516,11 +573,6 @@ class _CategoryListingsScreenState
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w800,
-                            color: isDark
-                                ? AppColors.primaryDark
-                                : textSecondary == Colors.white
-                                    ? Colors.white
-                                    : Colors.white,
                           ),
                         ),
                       ),
@@ -545,7 +597,7 @@ class _CategoryListingsScreenState
 
     final activeFilterCount = (_selectedCity != null ? 1 : 0) +
         (_selectedSubType != null ? 1 : 0) +
-        (_maxBudget != null ? 1 : 0) +
+        (_hasCustomBudget ? 1 : 0) +
         (_verifiedOnly ? 1 : 0) +
         (_sortOption != ExploreSortOption.newest ? 1 : 0);
 
@@ -662,6 +714,7 @@ class _CategoryListingsScreenState
                 ),
                 const SizedBox(width: 10),
                 GestureDetector(
+                  key: const ValueKey('category_full_filters_button'),
                   onTap: _openFullFiltersSheet,
                   child: Container(
                     height: 48,
@@ -711,39 +764,9 @@ class _CategoryListingsScreenState
             ),
           ),
 
-          // Category Switcher Pills (Rent -> Stays -> Turfs -> Buy)
+          // Focused Sub-Type Quick Filter Chips (tailored only to selected category)
           SizedBox(
             height: 38,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              itemCount: 4,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (context, idx) {
-                final catIdx = idx + 1;
-                final isSelected = _categoryIndex == catIdx;
-                return _SheetFilterChip(
-                  label: _categoryTitle(l10n, catIdx),
-                  isSelected: isSelected,
-                  onTap: () {
-                    if (isSelected) return;
-                    HapticFeedback.selectionClick();
-                    setState(() {
-                      _categoryIndex = catIdx;
-                      _selectedSubType = null;
-                      _maxBudget = null;
-                    });
-                    _fetchCategoryItems();
-                  },
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 8),
-
-          // Inline Sub-Type Quick Chips
-          SizedBox(
-            height: 36,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -755,45 +778,17 @@ class _CategoryListingsScreenState
                     isAll ? (l10n?.allTypes ?? 'All') : subTypes[idx - 1];
                 final isSelected =
                     isAll ? _selectedSubType == null : _selectedSubType == label;
-                return GestureDetector(
+                return _SheetFilterChip(
+                  label: label,
+                  isSelected: isSelected,
+                  compact: true,
+                  minWidth: isAll ? 54 : null,
                   onTap: () {
                     HapticFeedback.selectionClick();
                     setState(() {
                       _selectedSubType = isAll ? null : label;
                     });
                   },
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? (isDark
-                              ? AppColors.darkAccentLight
-                              : AppColors.accentLight)
-                          : (isDark ? AppColors.darkCard : Colors.white),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: isSelected
-                            ? AppColors.accent
-                            : (isDark
-                                ? AppColors.darkBorder
-                                : AppColors.border),
-                      ),
-                    ),
-                    child: Text(
-                      label,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11.5,
-                        fontWeight:
-                            isSelected ? FontWeight.w800 : FontWeight.w600,
-                        color: isSelected
-                            ? (isDark ? AppColors.accent : AppColors.primary)
-                            : (isDark
-                                ? AppColors.darkTextPrimary
-                                : AppColors.textPrimary),
-                      ),
-                    ),
-                  ),
                 );
               },
             ),
@@ -916,41 +911,68 @@ class _SheetFilterChip extends StatelessWidget {
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
+  final bool compact;
+  final double? minWidth;
 
   const _SheetFilterChip({
     required this.label,
     required this.isSelected,
     required this.onTap,
+    this.compact = false,
+    this.minWidth,
   });
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? (isDark ? AppColors.accent : AppColors.primary)
-              : (isDark ? AppColors.darkSurface : AppColors.background),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: isSelected
-                ? (isDark ? AppColors.accent : AppColors.primary)
-                : (isDark ? AppColors.darkBorder : AppColors.border),
+    final radius = BorderRadius.circular(compact ? 19 : 14);
+    final bgColor = isSelected
+        ? (isDark ? AppColors.accent : AppColors.primary)
+        : (compact
+            ? (isDark ? AppColors.darkCard : Colors.white)
+            : (isDark ? AppColors.darkSurface : AppColors.background));
+    final borderColor = isSelected
+        ? (isDark ? AppColors.accent : AppColors.primary)
+        : (isDark ? AppColors.darkBorder : AppColors.border);
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: radius,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          constraints: BoxConstraints(
+            minWidth: minWidth ?? 0,
+            minHeight: compact ? 38 : 36,
           ),
-        ),
-        child: Text(
-          label,
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 12,
-            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-            color: isSelected
-                ? (isDark ? AppColors.primaryDark : Colors.white)
-                : (isDark
-                    ? AppColors.darkTextPrimary
-                    : AppColors.textPrimary),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 15 : 13,
+            vertical: compact ? 0 : 8,
+          ),
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: radius,
+            border: Border.all(color: borderColor),
+          ),
+          child: Center(
+            widthFactor: 1.0,
+            child: Text(
+              label,
+              maxLines: 1,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 12,
+                height: 1.15,
+                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                color: isSelected
+                    ? (isDark ? AppColors.primaryDark : Colors.white)
+                    : (isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary),
+              ),
+            ),
           ),
         ),
       ),

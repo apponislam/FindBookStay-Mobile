@@ -1586,7 +1586,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allTypes => 'All';
 
   @override
-  String get budgetRangeLabel => 'Max Budget';
+  String get budgetRangeLabel => 'Budget Range';
 
   @override
   String get anyBudget => 'Any Budget';

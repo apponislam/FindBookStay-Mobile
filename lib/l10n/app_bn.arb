@@ -527,7 +527,7 @@
   "filterControlsTitle": "ফিল্টার ও নিয়ন্ত্রণ",
   "subTypeLabel": "ধরন",
   "allTypes": "সব",
-  "budgetRangeLabel": "সর্বোচ্চ বাজেট",
+  "budgetRangeLabel": "বাজেট সীমা",
   "anyBudget": "যেকোনো বাজেট",
   "verifiedOnlyLabel": "শুধুমাত্র যাচাইকৃত",
   "applyFiltersBtn": "ফিল্টার প্রয়োগ করুন",

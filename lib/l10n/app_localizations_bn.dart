@@ -1588,7 +1588,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get allTypes => 'সব';
 
   @override
-  String get budgetRangeLabel => 'সর্বোচ্চ বাজেট';
+  String get budgetRangeLabel => 'বাজেট সীমা';
 
   @override
   String get anyBudget => 'যেকোনো বাজেট';

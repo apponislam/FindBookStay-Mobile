@@ -3107,7 +3107,7 @@ abstract class AppLocalizations {
   /// No description provided for @budgetRangeLabel.
   ///
   /// In en, this message translates to:
-  /// **'Max Budget'**
+  /// **'Budget Range'**
   String get budgetRangeLabel;
 
   /// No description provided for @anyBudget.

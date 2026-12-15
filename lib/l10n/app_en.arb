@@ -1317,7 +1317,7 @@
   "filterControlsTitle": "Filters & Controls",
   "subTypeLabel": "Sub-Type",
   "allTypes": "All",
-  "budgetRangeLabel": "Max Budget",
+  "budgetRangeLabel": "Budget Range",
   "anyBudget": "Any Budget",
   "verifiedOnlyLabel": "Verified Only",
   "applyFiltersBtn": "Apply Filters",

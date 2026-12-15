@@ -645,9 +645,20 @@ void main() {
     await tester.tap(turfCategoryCard);
     await tester.pumpAndSettle();
     expect(find.byType(CategoryListingsScreen), findsOneWidget);
+    expect(find.text('Rent Flats'), findsNothing);
+    expect(find.text('Hotel Stays'), findsNothing);
+    expect(find.text('Buy Property'), findsNothing);
     expect(find.text('Football'), findsWidgets);
     expect(find.text('Cricket'), findsOneWidget);
     expect(find.text('Rooftop FIFA 5v5 Arena'), findsOneWidget);
+
+    // Open full filter modal -> verify Budget Range RangeSlider replaces fixed caps
+    await tester.tap(find.byKey(const ValueKey('category_full_filters_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Budget Range'), findsOneWidget);
+    expect(find.byKey(const ValueKey('budget_range_slider')), findsOneWidget);
+    await tester.tap(find.text('Apply Filters'));
+    await tester.pumpAndSettle();
 
     // Tap listing card inside CategoryListingsScreen -> opens Quick-View sheet
     await tester.tap(find.byType(ExploreListingCard).first);
