@@ -284,6 +284,7 @@ class ProfileTab extends ConsumerWidget {
                     ),
                   ),
                 ),
+                const SizedBox(height: 84),
               ],
             ),
           ),

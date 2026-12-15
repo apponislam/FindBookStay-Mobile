@@ -260,6 +260,8 @@ class ExploreListingCard extends StatelessWidget {
   final bool isFavorite;
   final VoidCallback onTap;
   final VoidCallback onToggleFavorite;
+  final double? width;
+  final EdgeInsetsGeometry? margin;
 
   const ExploreListingCard({
     super.key,
@@ -267,6 +269,8 @@ class ExploreListingCard extends StatelessWidget {
     required this.isFavorite,
     required this.onTap,
     required this.onToggleFavorite,
+    this.width,
+    this.margin,
   });
 
   List<String> _buildSpecs(String localeCode) {
@@ -316,7 +320,8 @@ class ExploreListingCard extends StatelessWidget {
         onTap();
       },
       child: Container(
-        margin: const EdgeInsets.only(bottom: 16),
+        width: width,
+        margin: margin ?? const EdgeInsets.only(bottom: 16),
         decoration: BoxDecoration(
           color: cardColor,
           borderRadius: BorderRadius.circular(22),
@@ -555,32 +560,36 @@ class ExploreListingCard extends StatelessWidget {
                   ),
                   if (specs.isNotEmpty) ...[
                     const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: specs.map((spec) {
-                        return Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 4.5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isDark
-                                ? AppColors.darkSurface
-                                : AppColors.background,
-                            borderRadius: BorderRadius.circular(9),
-                            border: Border.all(color: borderColor),
-                          ),
-                          child: Text(
-                            spec,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: textPrimary,
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          for (int i = 0; i < specs.length; i++) ...[
+                            if (i > 0) const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 9,
+                                vertical: 4.5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? AppColors.darkSurface
+                                    : AppColors.background,
+                                borderRadius: BorderRadius.circular(9),
+                                border: Border.all(color: borderColor),
+                              ),
+                              child: Text(
+                                specs[i],
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: textPrimary,
+                                ),
+                              ),
                             ),
-                          ),
-                        );
-                      }).toList(),
+                          ],
+                        ],
+                      ),
                     ),
                   ],
                 ],
@@ -902,6 +911,7 @@ class _ListingImageBackdrop extends StatelessWidget {
     return Image.network(
       item.featuredImageUrl,
       fit: BoxFit.cover,
+      cacheWidth: 640,
       errorBuilder: (_, _, _) => _placeholder(),
     );
   }

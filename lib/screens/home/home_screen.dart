@@ -174,6 +174,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             fit: StackFit.expand,
             children: [
               Scaffold(
+                extendBody: true,
                 backgroundColor:
                     isDark ? AppColors.darkBackground : AppColors.background,
                 body: IndexedStack(

@@ -1572,4 +1572,62 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chooseListingTypeSubtitle =>
       'Select a category to open its publishing form';
+
+  @override
+  String get filterByTypeTitle => 'Select Listing Type';
+
+  @override
+  String get filterControlsTitle => 'Filters & Controls';
+
+  @override
+  String get subTypeLabel => 'Sub-Type';
+
+  @override
+  String get allTypes => 'All';
+
+  @override
+  String get budgetRangeLabel => 'Max Budget';
+
+  @override
+  String get anyBudget => 'Any Budget';
+
+  @override
+  String get verifiedOnlyLabel => 'Verified Only';
+
+  @override
+  String get applyFiltersBtn => 'Apply Filters';
+
+  @override
+  String resultsFoundCount(int count) {
+    return '$count space(s) found';
+  }
+
+  @override
+  String get viewAllBtn => 'View All';
+
+  @override
+  String get chooseLocationTitle => 'Choose Location';
+
+  @override
+  String get chooseLocationSubtitle =>
+      'Pick a city or neighborhood in Bangladesh';
+
+  @override
+  String get searchLocationHint =>
+      'Search city or area (e.g. Banani, Dhaka)...';
+
+  @override
+  String get allBangladeshLabel => 'All Bangladesh (Every City)';
+
+  @override
+  String get popularNeighborhoodsLabel => 'Popular Neighborhoods';
+
+  @override
+  String get tapToPickCityArea => 'Quick Pick City & Area';
+
+  @override
+  String get addressPreviewLabel => 'Address Preview';
+
+  @override
+  String get noMatchingLocations => 'No matching city or area found';
 }

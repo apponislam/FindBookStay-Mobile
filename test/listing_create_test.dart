@@ -18,7 +18,9 @@ import 'package:findbookstay/features/listings/presentation/providers/listing_pr
 import 'package:findbookstay/l10n/app_localizations.dart';
 import 'package:findbookstay/screens/home/home_screen.dart';
 import 'package:findbookstay/screens/home/tabs/explore_tab.dart';
+import 'package:findbookstay/screens/home/widgets/category_showcase_card.dart';
 import 'package:findbookstay/screens/home/widgets/explore_listing_card.dart';
+import 'package:findbookstay/screens/listings/category_listings_screen.dart';
 import 'package:findbookstay/screens/listings/create_home_screen.dart';
 import 'package:findbookstay/screens/listings/create_property_screen.dart';
 import 'package:findbookstay/screens/listings/create_stay_screen.dart';
@@ -593,57 +595,71 @@ void main() {
 
     expect(find.text('Find your next space'), findsOneWidget);
     expect(find.text('Browse by Category'), findsOneWidget);
+    // All 4 category image cards visible immediately in the 2x2 grid
+    expect(find.text('Flats & Seats'), findsOneWidget);
+    expect(find.text('Hotels & Resorts'), findsOneWidget);
+    expect(find.text('Hourly Pitches'), findsOneWidget);
+    expect(find.text('Verified Deeds'), findsOneWidget);
     expect(find.byType(FeaturedSpotCard), findsOneWidget);
 
     final mainScrollable = find.byWidgetPredicate(
       (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
     );
     await tester.scrollUntilVisible(
-      find.byType(ExploreListingCard),
+      find.byKey(const ValueKey('latest_spaces_carousel')),
       260,
       scrollable: mainScrollable,
     );
-    expect(find.byType(ExploreListingCard), findsWidgets);
+    // Slide Latest Spaces listing carousel left-right horizontally
+    final latestScrollable = find
+        .descendant(
+          of: find.byKey(const ValueKey('latest_spaces_carousel')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
     await tester.scrollUntilVisible(
       find.text('Rooftop FIFA 5v5 Arena'),
-      260,
-      scrollable: mainScrollable,
+      200,
+      scrollable: latestScrollable,
     );
     expect(find.text('Rooftop FIFA 5v5 Arena'), findsOneWidget);
 
-    // Scroll back up to top so Browse by Category carousel is unobstructed, then slide to Sports Turfs
+    // Tap search filter icon -> opens 4-type selection (NOT High/Low sort)
     await tester.scrollUntilVisible(
-      find.text('Find your next space'),
+      find.byKey(const ValueKey('search_type_filter_button')),
       -260,
       scrollable: mainScrollable,
     );
-    final categoryScrollable = find.descendant(
-      of: find.byKey(const ValueKey('browse_category_carousel')),
-      matching: find.byType(Scrollable),
-    );
-    await tester.scrollUntilVisible(
-      find.text('Hourly Pitches'),
-      180,
-      scrollable: categoryScrollable,
-    );
-    await tester.tap(find.text('Hourly Pitches'));
+    await tester.tap(find.byKey(const ValueKey('search_type_filter_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Select Listing Type'), findsOneWidget);
+    expect(find.text('Price: Low to High'), findsNothing);
+    await tester.tap(find.text('Sports Turfs').last);
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.byType(ExploreListingCard),
-      260,
-      scrollable: mainScrollable,
+    // Tap Browse by Category 'Sports Turfs' card -> opens dedicated CategoryListingsScreen with full filters
+    final turfCategoryCard = find.ancestor(
+      of: find.text('Hourly Pitches'),
+      matching: find.byType(CategoryShowcaseCard),
     );
-    expect(find.byType(ExploreListingCard), findsOneWidget);
-    expect(find.text('Rooftop FIFA 5v5 Arena'), findsWidgets);
+    await tester.tap(turfCategoryCard);
+    await tester.pumpAndSettle();
+    expect(find.byType(CategoryListingsScreen), findsOneWidget);
+    expect(find.text('Football'), findsWidgets);
+    expect(find.text('Cricket'), findsOneWidget);
+    expect(find.text('Rooftop FIFA 5v5 Arena'), findsOneWidget);
 
-    // Tap listing card -> opens Quick-View sheet
+    // Tap listing card inside CategoryListingsScreen -> opens Quick-View sheet
     await tester.tap(find.byType(ExploreListingCard).first);
     await tester.pumpAndSettle();
     expect(find.text('About this space'), findsOneWidget);
     expect(find.text('FIFA grade artificial turf with floodlights.'),
         findsOneWidget);
     Navigator.of(tester.element(find.text('About this space'))).pop();
+    await tester.pumpAndSettle();
+
+    // Pop CategoryListingsScreen back to Home ExploreTab
+    Navigator.of(tester.element(find.byType(CategoryListingsScreen))).pop();
     await tester.pumpAndSettle();
 
     // Sign in and tap bottom 'List Now' -> opens picker with all 4 listing forms
@@ -658,11 +674,53 @@ void main() {
       260,
       scrollable: mainScrollable,
     );
+    await tester.ensureVisible(find.text('List Now'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('List Now'));
     await tester.pumpAndSettle();
     expect(find.text('What would you like to list?'), findsOneWidget);
-    await tester.tap(find.text('Verified Deeds'));
+    await tester.tap(find.text('Verified Deeds').last);
     await tester.pumpAndSettle();
     expect(find.byType(CreatePropertyScreen), findsOneWidget);
+  });
+
+  testWidgets('Polished location selector picks city/area on Home and Create form',
+      (tester) async {
+    tester.view.physicalSize = const Size(720, 1600);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final fakeRepo = _FakeListingRepository(seededItems: const []);
+    await tester.pumpWidget(_wrapWithApp(const ExploreTab(), fakeRepo));
+    await tester.pumpAndSettle();
+
+    // Tap polished location selector pill on Home
+    await tester.tap(find.byKey(const ValueKey('home_location_pill')));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose Location'), findsOneWidget);
+
+    // Pick 'Gulshan' under Dhaka -> closes sheet and updates Home pill
+    await tester.tap(find.text('Gulshan').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Gulshan, Dhaka'), findsOneWidget);
+
+    // Check Quick Pick City & Area + Address Preview in CreateHomeScreen
+    await tester.pumpWidget(_wrapWithApp(const CreateHomeScreen(), fakeRepo));
+    await tester.pumpAndSettle();
+
+    final mainScrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Quick Pick City & Area'),
+      260,
+      scrollable: mainScrollable,
+    );
+    expect(find.text('Quick Pick City & Area'), findsOneWidget);
+
+    // Tap quick neighborhood chip 'Banani' inside Location section
+    await tester.ensureVisible(find.text('Banani').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Banani').first);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Address Preview:'), findsOneWidget);
   });
 }

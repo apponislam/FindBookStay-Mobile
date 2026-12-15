@@ -1312,5 +1312,30 @@
   "catSubTurf": "Hourly Pitches",
   "catSubBuy": "Verified Deeds",
   "chooseListingTypeTitle": "What would you like to list?",
-  "chooseListingTypeSubtitle": "Select a category to open its publishing form"
+  "chooseListingTypeSubtitle": "Select a category to open its publishing form",
+  "filterByTypeTitle": "Select Listing Type",
+  "filterControlsTitle": "Filters & Controls",
+  "subTypeLabel": "Sub-Type",
+  "allTypes": "All",
+  "budgetRangeLabel": "Max Budget",
+  "anyBudget": "Any Budget",
+  "verifiedOnlyLabel": "Verified Only",
+  "applyFiltersBtn": "Apply Filters",
+  "resultsFoundCount": "{count} space(s) found",
+  "@resultsFoundCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "viewAllBtn": "View All",
+  "chooseLocationTitle": "Choose Location",
+  "chooseLocationSubtitle": "Pick a city or neighborhood in Bangladesh",
+  "searchLocationHint": "Search city or area (e.g. Banani, Dhaka)...",
+  "allBangladeshLabel": "All Bangladesh (Every City)",
+  "popularNeighborhoodsLabel": "Popular Neighborhoods",
+  "tapToPickCityArea": "Quick Pick City & Area",
+  "addressPreviewLabel": "Address Preview",
+  "noMatchingLocations": "No matching city or area found"
 }

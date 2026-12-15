@@ -245,6 +245,8 @@ class ListingRemoteDataSourceImpl implements ListingRemoteDataSource {
 
     final merged = results.expand((list) => list).toList();
     merged.sort((a, b) {
+      final typeCmp = a.type.index.compareTo(b.type.index);
+      if (typeCmp != 0) return typeCmp;
       final bDate = b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
       final aDate = a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
       return bDate.compareTo(aDate);

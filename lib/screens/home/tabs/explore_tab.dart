@@ -9,11 +9,14 @@ import '../../../core/theme/theme_controller.dart';
 import '../../../features/auth/presentation/providers/auth_providers.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/sign_in_screen.dart';
+import '../../listings/category_listings_screen.dart';
 import '../../listings/create_home_screen.dart';
 import '../../listings/create_property_screen.dart';
 import '../../listings/create_stay_screen.dart';
 import '../../listings/create_turf_screen.dart';
+import '../../listings/widgets/location_selector_sheet.dart';
 import '../providers/home_providers.dart';
+import '../widgets/category_showcase_card.dart';
 import '../widgets/explore_listing_card.dart';
 import 'inbox_tab.dart';
 
@@ -39,15 +42,6 @@ class _ExploreTabState extends ConsumerState<ExploreTab> {
     'Uttara',
     "Cox's Bazar",
     'Sylhet',
-  ];
-
-  static const List<String> _cities = [
-    'Dhaka',
-    'Chattogram',
-    "Cox's Bazar",
-    'Sylhet',
-    'Rajshahi',
-    'Khulna',
   ];
 
   @override
@@ -79,71 +73,40 @@ class _ExploreTabState extends ConsumerState<ExploreTab> {
         },
       ];
 
-  void _openCitySelector() {
-    final l10n = AppLocalizations.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final currentCity = ref.read(exploreFeedProvider).selectedCity;
+  Future<void> _openCitySelector() async {
+    final feedState = ref.read(exploreFeedProvider);
+    final result = await showLocationSelectorSheet(
+      context,
+      initialCity: feedState.selectedCity,
+      initialArea:
+          feedState.searchQuery.isNotEmpty ? feedState.searchQuery : null,
+      showAllOption: true,
+    );
+    if (result == null || !mounted) return;
 
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
-        decoration: BoxDecoration(
-          color: isDark ? AppColors.darkCard : Colors.white,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: isDark ? AppColors.darkBorder : AppColors.border,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              l10n?.selectCityTitle ?? 'Select City',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color:
-                    isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                _CityOptionChip(
-                  label: l10n?.allCities ?? 'All Cities',
-                  isSelected: currentCity == null,
-                  onTap: () {
-                    Navigator.of(ctx).pop();
-                    ref.read(exploreFeedProvider.notifier).setCity(null);
-                  },
-                ),
-                ..._cities.map(
-                  (city) => _CityOptionChip(
-                    label: city,
-                    isSelected: currentCity == city,
-                    onTap: () {
-                      Navigator.of(ctx).pop();
-                      ref.read(exploreFeedProvider.notifier).setCity(city);
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+    final notifier = ref.read(exploreFeedProvider.notifier);
+    if (result.isAll) {
+      _searchController.clear();
+      await notifier.setCity(null);
+      await notifier.setSearchQuery('');
+      return;
+    }
+
+    await notifier.setCity(result.city);
+    if (result.area != null && result.area!.trim().isNotEmpty) {
+      _searchController.text = result.area!;
+      await notifier.setSearchQuery(result.area!);
+    } else if (_searchController.text.isNotEmpty) {
+      _searchController.clear();
+      await notifier.setSearchQuery('');
+    }
+  }
+
+  void _openCategoryScreen(int categoryIndex) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            CategoryListingsScreen(initialCategoryIndex: categoryIndex),
       ),
     );
   }
@@ -151,10 +114,50 @@ class _ExploreTabState extends ConsumerState<ExploreTab> {
   void _openFilterAndSortSheet() {
     final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final feedState = ref.read(exploreFeedProvider);
+    final selectedCat = ref.read(selectedExploreCategoryProvider);
+
+    final typeOptions = [
+      (
+        index: 0,
+        title: l10n?.categoryAllSpaces ?? 'All Spaces',
+        subtitle: l10n?.exploreSearchSubtext ??
+            'Flats · Bachelor seats · Hotels · Sports turfs',
+        icon: Icons.grid_view_rounded,
+        color: AppColors.accent,
+      ),
+      (
+        index: 1,
+        title: l10n?.categoryRentFlats ?? 'Rent Flats',
+        subtitle: l10n?.catSubRent ?? 'Flats & Seats',
+        icon: Icons.home_work_rounded,
+        color: const Color(0xFF10B981),
+      ),
+      (
+        index: 2,
+        title: l10n?.categoryHotelStays ?? 'Hotel Stays',
+        subtitle: l10n?.catSubStay ?? 'Hotels & Resorts',
+        icon: Icons.hotel_rounded,
+        color: const Color(0xFFF59E0B),
+      ),
+      (
+        index: 3,
+        title: l10n?.categorySportsTurfs ?? 'Sports Turfs',
+        subtitle: l10n?.catSubTurf ?? 'Hourly Pitches',
+        icon: Icons.sports_soccer_rounded,
+        color: const Color(0xFF14B8A6),
+      ),
+      (
+        index: 4,
+        title: l10n?.categoryBuyProperty ?? 'Buy Property',
+        subtitle: l10n?.catSubBuy ?? 'Verified Deeds',
+        icon: Icons.real_estate_agent_rounded,
+        color: const Color(0xFF0EA5E9),
+      ),
+    ];
 
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
         padding: const EdgeInsets.fromLTRB(20, 14, 20, 26),
@@ -162,86 +165,73 @@ class _ExploreTabState extends ConsumerState<ExploreTab> {
           color: isDark ? AppColors.darkCard : Colors.white,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: isDark ? AppColors.darkBorder : AppColors.border,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Text(
-                    l10n?.sortByTitle ?? 'Sort Listings',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: isDark
-                          ? AppColors.darkTextPrimary
-                          : AppColors.textPrimary,
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: isDark ? AppColors.darkBorder : AppColors.border,
+                      borderRadius: BorderRadius.circular(2),
                     ),
                   ),
                 ),
-                TextButton(
-                  onPressed: () {
-                    Navigator.of(ctx).pop();
-                    _searchController.clear();
-                    ref.read(exploreFeedProvider.notifier).clearFilters();
-                  },
-                  child: Text(
-                    l10n?.clearFilters ?? 'Clear Filters',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.accent,
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n?.filterByTypeTitle ?? 'Select Listing Type',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: isDark
+                              ? AppColors.darkTextPrimary
+                              : AppColors.textPrimary,
+                        ),
+                      ),
                     ),
-                  ),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.of(ctx).pop();
+                        _searchController.clear();
+                        ref.read(exploreFeedProvider.notifier).clearFilters();
+                      },
+                      child: Text(
+                        l10n?.clearFilters ?? 'Clear Filters',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.accent,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
+                const SizedBox(height: 8),
+                for (final opt in typeOptions)
+                  _TypeFilterTile(
+                    title: opt.title,
+                    subtitle: opt.subtitle,
+                    icon: opt.icon,
+                    accentColor: opt.color,
+                    isSelected: selectedCat == opt.index,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      ref
+                          .read(selectedExploreCategoryProvider.notifier)
+                          .selectCategory(opt.index);
+                      Navigator.of(ctx).pop();
+                    },
+                  ),
               ],
             ),
-            const SizedBox(height: 8),
-            _SortOptionTile(
-              title: l10n?.sortNewest ?? 'Newest First',
-              icon: Icons.schedule_rounded,
-              isSelected: feedState.sortOption == ExploreSortOption.newest,
-              onTap: () {
-                ref
-                    .read(exploreFeedProvider.notifier)
-                    .setSortOption(ExploreSortOption.newest);
-                Navigator.of(ctx).pop();
-              },
-            ),
-            _SortOptionTile(
-              title: l10n?.sortPriceLow ?? 'Price: Low to High',
-              icon: Icons.arrow_upward_rounded,
-              isSelected: feedState.sortOption == ExploreSortOption.priceLow,
-              onTap: () {
-                ref
-                    .read(exploreFeedProvider.notifier)
-                    .setSortOption(ExploreSortOption.priceLow);
-                Navigator.of(ctx).pop();
-              },
-            ),
-            _SortOptionTile(
-              title: l10n?.sortPriceHigh ?? 'Price: High to Low',
-              icon: Icons.arrow_downward_rounded,
-              isSelected: feedState.sortOption == ExploreSortOption.priceHigh,
-              onTap: () {
-                ref
-                    .read(exploreFeedProvider.notifier)
-                    .setSortOption(ExploreSortOption.priceHigh);
-                Navigator.of(ctx).pop();
-              },
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -447,263 +437,382 @@ class _ExploreTabState extends ConsumerState<ExploreTab> {
                 parent: BouncingScrollPhysics(),
               ),
               slivers: [
-                // ── 1. Emerald Editorial Hero Header + Overlapping Search ────
+                // ── 1. Clean Brand Top Bar, Greeting & Search ────────────────
                 SliverToBoxAdapter(
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Container(
-                        padding: EdgeInsets.fromLTRB(
-                          20,
-                          MediaQuery.of(context).padding.top + 12,
-                          20,
-                          46,
-                        ),
-                        decoration: BoxDecoration(
-                          gradient: isDark
-                              ? const LinearGradient(
-                                  colors: [
-                                    Color(0xFF0A241B),
-                                    Color(0xFF071712),
-                                  ],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                )
-                              : const LinearGradient(
-                                  colors: [
-                                    Color(0xFF06241B),
-                                    Color(0xFF0E4738),
-                                  ],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                ),
-                          borderRadius: const BorderRadius.vertical(
-                            bottom: Radius.circular(30),
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      20,
+                      MediaQuery.of(context).padding.top + 14,
+                      20,
+                      0,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Row 1: Logo + FindBookStay. Wordmark | Messages + Auth Chip
+                        Row(
                           children: [
-                            // Top Action Bar
-                            Row(
-                              children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(10),
-                                  child: Image.asset(
-                                    'assets/images/icon.png',
-                                    width: 32,
-                                    height: 32,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, _, _) => Container(
-                                      width: 32,
-                                      height: 32,
-                                      decoration: BoxDecoration(
-                                        color: AppColors.accent,
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      child: const Icon(
-                                        Icons.holiday_village_rounded,
-                                        color: AppColors.primaryDark,
-                                        size: 18,
-                                      ),
+                            Container(
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: isDark
+                                      ? AppColors.darkBorder
+                                      : AppColors.border,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(
+                                      alpha: isDark ? 0.25 : 0.06,
                                     ),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child: Image.asset(
+                                'assets/images/icon.png',
+                                fit: BoxFit.cover,
+                                cacheWidth: 120,
+                                errorBuilder: (_, _, _) => Container(
+                                  color: isDark
+                                      ? AppColors.accent
+                                      : AppColors.primary,
+                                  child: Icon(
+                                    Icons.holiday_village_rounded,
+                                    color: isDark
+                                        ? AppColors.primaryDark
+                                        : Colors.white,
+                                    size: 18,
                                   ),
                                 ),
-                                const SizedBox(width: 9),
-                                Flexible(
-                                  child: GestureDetector(
-                                    onTap: _openCitySelector,
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 5,
+                              ),
+                            ),
+                            const SizedBox(width: 9),
+                            Expanded(
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: RichText(
+                                    maxLines: 1,
+                                    text: TextSpan(
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 19.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: isDark
+                                            ? Colors.white
+                                            : AppColors.primaryDark,
+                                        letterSpacing: -0.5,
                                       ),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white
-                                            .withValues(alpha: 0.10),
-                                        borderRadius: BorderRadius.circular(20),
-                                        border: Border.all(
-                                          color: Colors.white
-                                              .withValues(alpha: 0.16),
-                                        ),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const Icon(
-                                            Icons.location_on_rounded,
-                                            size: 13,
+                                      children: const [
+                                        TextSpan(text: 'FindBookStay'),
+                                        TextSpan(
+                                          text: '.',
+                                          style: TextStyle(
                                             color: AppColors.accent,
+                                            fontWeight: FontWeight.w900,
                                           ),
-                                          const SizedBox(width: 4),
-                                          Flexible(
-                                            child: Text(
-                                              feedState.selectedCity ??
-                                                  (l10n?.allCities ??
-                                                      'All Cities'),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style:
-                                                  GoogleFonts.plusJakartaSans(
-                                                fontSize: 11.5,
-                                                fontWeight: FontWeight.w700,
-                                                color: Colors.white,
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 2),
-                                          const Icon(
-                                            Icons.keyboard_arrow_down_rounded,
-                                            size: 15,
-                                            color: Colors.white70,
-                                          ),
-                                        ],
-                                      ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 8),
-                                // Inbox Icon (preserving Tooltip 'Inbox')
-                                Tooltip(
-                                  message: l10n?.navInbox ?? 'Inbox',
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      HapticFeedback.lightImpact();
-                                      Navigator.of(context).push(
-                                        MaterialPageRoute<void>(
-                                          builder: (_) => const InboxTab(),
-                                        ),
-                                      );
-                                    },
-                                    child: Container(
-                                      width: 36,
-                                      height: 36,
-                                      decoration: BoxDecoration(
-                                        color: Colors.white
-                                            .withValues(alpha: 0.10),
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: Colors.white
-                                              .withValues(alpha: 0.16),
-                                        ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            // Messages / Inbox Button (preserving Tooltip 'Inbox')
+                            Tooltip(
+                              message: l10n?.navInbox ?? 'Inbox',
+                              child: Material(
+                                color: isDark
+                                    ? AppColors.darkCard
+                                    : Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  side: BorderSide(
+                                    color: isDark
+                                        ? AppColors.darkBorder
+                                        : AppColors.border,
+                                  ),
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                child: InkWell(
+                                  onTap: () {
+                                    HapticFeedback.lightImpact();
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => const InboxTab(),
                                       ),
-                                      child: Stack(
-                                        clipBehavior: Clip.none,
-                                        alignment: Alignment.center,
-                                        children: [
-                                          const Icon(
-                                            Icons.chat_bubble_outline_rounded,
-                                            size: 17,
-                                            color: Colors.white,
-                                          ),
-                                          if (isLoggedIn)
-                                            Positioned(
-                                              top: 6,
-                                              right: 7,
-                                              child: Container(
-                                                width: 7,
-                                                height: 7,
-                                                decoration:
-                                                    const BoxDecoration(
-                                                  color: AppColors.accent,
-                                                  shape: BoxShape.circle,
+                                    );
+                                  },
+                                  child: SizedBox(
+                                    width: 38,
+                                    height: 38,
+                                    child: Stack(
+                                      clipBehavior: Clip.none,
+                                      alignment: Alignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.chat_bubble_outline_rounded,
+                                          size: 18,
+                                          color: isDark
+                                              ? AppColors.accent
+                                              : AppColors.primary,
+                                        ),
+                                        if (isLoggedIn)
+                                          Positioned(
+                                            top: 7,
+                                            right: 7,
+                                            child: Container(
+                                              width: 7,
+                                              height: 7,
+                                              decoration: BoxDecoration(
+                                                color: AppColors.accent,
+                                                shape: BoxShape.circle,
+                                                border: Border.all(
+                                                  color: isDark
+                                                      ? AppColors.darkCard
+                                                      : Colors.white,
+                                                  width: 1.2,
                                                 ),
                                               ),
                                             ),
-                                        ],
-                                      ),
+                                          ),
+                                      ],
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 8),
-                                GestureDetector(
-                                  onTap: () {
-                                    if (!isLoggedIn) {
-                                      Navigator.of(context).push(
-                                        MaterialPageRoute<void>(
-                                          builder: (_) => const SignInScreen(),
-                                        ),
-                                      );
-                                    }
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 11,
-                                      vertical: 7,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: isLoggedIn
-                                          ? AppColors.accent
-                                              .withValues(alpha: 0.18)
-                                          : Colors.white,
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(
-                                        color: isLoggedIn
-                                            ? AppColors.accent
-                                                .withValues(alpha: 0.45)
-                                            : Colors.white,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      isLoggedIn
-                                          ? (l10n?.userGreeting(displayName) ??
-                                              'Hi, $displayName')
-                                          : (l10n?.signIn ?? 'Sign In'),
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w800,
-                                        color: isLoggedIn
-                                            ? AppColors.accent
-                                            : AppColors.primaryDark,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
-
-                            const SizedBox(height: 18),
-
-                            // Hero Headline
-                            RichText(
-                              text: TextSpan(
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: const Color(0xFFA7F3D0),
-                                  letterSpacing: 0.3,
+                            const SizedBox(width: 8),
+                            // User Avatar (Signed In) or Sign In Pill (Guest)
+                            if (isLoggedIn)
+                              Container(
+                                width: 38,
+                                height: 38,
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? AppColors.darkAccentLight
+                                      : AppColors.accentLight,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: AppColors.accent
+                                        .withValues(alpha: 0.6),
+                                    width: 1.5,
+                                  ),
                                 ),
+                                child: Center(
+                                  child: Text(
+                                    displayName[0].toUpperCase(),
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w800,
+                                      color: isDark
+                                          ? AppColors.accent
+                                          : AppColors.primary,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            else
+                              GestureDetector(
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => const SignInScreen(),
+                                    ),
+                                  );
+                                },
+                                child: Container(
+                                  height: 38,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: isDark
+                                        ? AppColors.darkCard
+                                        : Colors.white,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: isDark
+                                          ? AppColors.darkBorder
+                                          : AppColors.border,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Container(
+                                        width: 7,
+                                        height: 7,
+                                        decoration: const BoxDecoration(
+                                          color: AppColors.warning,
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        l10n?.signIn ?? 'Sign In',
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w800,
+                                          color: isDark
+                                              ? AppColors.darkTextPrimary
+                                              : AppColors.textPrimary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+
+                        const SizedBox(height: 18),
+
+                        // Row 2: Greeting + Hero Headline + City Filter Selector
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const TextSpan(text: 'FindBookStay'),
-                                  TextSpan(
-                                    text:
-                                        ' · ${l10n?.badgeDirect ?? '100% DIRECT'}',
+                                  if (isLoggedIn)
+                                    Padding(
+                                      padding: const EdgeInsets.only(bottom: 3),
+                                      child: Text(
+                                        l10n?.userGreeting(displayName) ??
+                                            'Hi, $displayName',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                          color: isDark
+                                              ? AppColors.accent
+                                              : AppColors.primary,
+                                        ),
+                                      ),
+                                    ),
+                                  Text(
+                                    l10n?.homeHeroSubtitle ??
+                                        'Find your next space',
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 22.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: isDark
+                                          ? AppColors.darkTextPrimary
+                                          : AppColors.textPrimary,
+                                      letterSpacing: -0.5,
+                                      height: 1.15,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    l10n?.exploreSearchSubtext ??
+                                        'Flats · Bachelor seats · Hotels · Sports turfs',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: isDark
+                                          ? AppColors.darkTextSecondary
+                                          : AppColors.textSecondary,
+                                    ),
                                   ),
                                 ],
                               ),
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              l10n?.homeHeroSubtitle ?? 'Find your next space',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 24,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white,
-                                letterSpacing: -0.6,
+                            const SizedBox(width: 10),
+                            GestureDetector(
+                              key: const ValueKey('home_location_pill'),
+                              onTap: _openCitySelector,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 11,
+                                  vertical: 7.5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: feedState.selectedCity != null
+                                      ? (isDark
+                                          ? AppColors.darkAccentLight
+                                          : AppColors.accentLight)
+                                      : (isDark
+                                          ? AppColors.darkCard
+                                          : Colors.white),
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(
+                                    color: feedState.selectedCity != null
+                                        ? AppColors.accent
+                                            .withValues(alpha: 0.65)
+                                        : (isDark
+                                            ? AppColors.darkBorder
+                                            : AppColors.border),
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.location_on_rounded,
+                                      size: 14,
+                                      color: isDark
+                                          ? AppColors.accent
+                                          : AppColors.primary,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    ConstrainedBox(
+                                      constraints:
+                                          const BoxConstraints(maxWidth: 132),
+                                      child: Text(
+                                        feedState.selectedCity != null
+                                            ? (feedState.searchQuery.isNotEmpty
+                                                ? '${feedState.searchQuery}, ${feedState.selectedCity}'
+                                                : feedState.selectedCity!)
+                                            : (l10n?.allCities ?? 'All Cities'),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: feedState.selectedCity != null
+                                              ? (isDark
+                                                  ? AppColors.accent
+                                                  : AppColors.primary)
+                                              : (isDark
+                                                  ? AppColors.darkTextPrimary
+                                                  : AppColors.textPrimary),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 2),
+                                    Icon(
+                                      Icons.keyboard_arrow_down_rounded,
+                                      size: 15,
+                                      color: isDark
+                                          ? AppColors.darkTextSecondary
+                                          : AppColors.textSecondary,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ],
                         ),
-                      ),
 
-                      // Overlapping Floating Search Bar
-                      Positioned(
-                        left: 20,
-                        right: 20,
-                        bottom: -26,
-                        child: Container(
-                          height: 54,
-                          padding: const EdgeInsets.only(left: 14, right: 8),
+                        const SizedBox(height: 16),
+
+                        // Row 3: Search & Filter Bar
+                        Container(
+                          height: 52,
+                          padding: const EdgeInsets.only(left: 14, right: 7),
                           decoration: BoxDecoration(
                             color: isDark ? AppColors.darkCard : Colors.white,
                             borderRadius: BorderRadius.circular(18),
@@ -715,10 +824,10 @@ class _ExploreTabState extends ConsumerState<ExploreTab> {
                             boxShadow: [
                               BoxShadow(
                                 color: Colors.black.withValues(
-                                  alpha: isDark ? 0.38 : 0.10,
+                                  alpha: isDark ? 0.25 : 0.05,
                                 ),
-                                blurRadius: 18,
-                                offset: const Offset(0, 8),
+                                blurRadius: 14,
+                                offset: const Offset(0, 5),
                               ),
                             ],
                           ),
@@ -726,7 +835,7 @@ class _ExploreTabState extends ConsumerState<ExploreTab> {
                             children: [
                               Icon(
                                 Icons.search_rounded,
-                                size: 22,
+                                size: 21,
                                 color: isDark
                                     ? AppColors.accent
                                     : AppColors.primary,
@@ -780,6 +889,7 @@ class _ExploreTabState extends ConsumerState<ExploreTab> {
                                   ),
                                 ),
                               GestureDetector(
+                                key: const ValueKey('search_type_filter_button'),
                                 onTap: _openFilterAndSortSheet,
                                 child: Container(
                                   width: 38,
@@ -802,22 +912,21 @@ class _ExploreTabState extends ConsumerState<ExploreTab> {
                             ],
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
 
-                // Extra clearance for floating search bar
-                const SliverToBoxAdapter(child: SizedBox(height: 44)),
+                const SliverToBoxAdapter(child: SizedBox(height: 22)),
 
-                // ── 2. 4-Category Left-Right Sliding Image Carousel ──────────
+                // ── 2. 4-Category 2x2 Visual Showcase Grid ──────────────────
                 SliverToBoxAdapter(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Text(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
                           l10n?.browseByCategory ?? 'Browse by Category',
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 16.5,
@@ -828,84 +937,81 @@ class _ExploreTabState extends ConsumerState<ExploreTab> {
                             letterSpacing: -0.3,
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        height: 162,
-                        child: ListView(
-                          key: const ValueKey('browse_category_carousel'),
-                          scrollDirection: Axis.horizontal,
-                          physics: const BouncingScrollPhysics(),
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                        const SizedBox(height: 12),
+                        Row(
                           children: [
-                            _CategoryCarouselCard(
-                              title: l10n?.categoryRentFlats ?? 'Rent Flats',
-                              subtitle: l10n?.catSubRent ?? 'Flats & Seats',
-                              icon: Icons.home_work_rounded,
-                              imageAsset: 'assets/images/cat_rent_flats.jpg',
-                              gradient: const [
-                                Color(0xFF10B981),
-                                Color(0xFF047857),
-                              ],
-                              isSelected: selectedCategoryIndex == 1,
-                              onTap: () => ref
-                                  .read(selectedExploreCategoryProvider.notifier)
-                                  .selectCategory(
-                                      selectedCategoryIndex == 1 ? 0 : 1),
+                            Expanded(
+                              child: CategoryShowcaseCard(
+                                index: 0,
+                                title: l10n?.categoryRentFlats ?? 'Rent Flats',
+                                subtitle: l10n?.catSubRent ?? 'Flats & Seats',
+                                icon: Icons.home_work_rounded,
+                                imageAsset: 'assets/images/cat_rent_flats.jpg',
+                                gradient: const [
+                                  Color(0xFF10B981),
+                                  Color(0xFF047857),
+                                ],
+                                onTap: () => _openCategoryScreen(1),
+                              ),
                             ),
                             const SizedBox(width: 12),
-                            _CategoryCarouselCard(
-                              title: l10n?.categoryHotelStays ?? 'Hotel Stays',
-                              subtitle: l10n?.catSubStay ?? 'Hotels & Resorts',
-                              icon: Icons.hotel_rounded,
-                              imageAsset: 'assets/images/cat_hotel_stays.jpg',
-                              gradient: const [
-                                Color(0xFFF59E0B),
-                                Color(0xFFD97706),
-                              ],
-                              isSelected: selectedCategoryIndex == 2,
-                              onTap: () => ref
-                                  .read(selectedExploreCategoryProvider.notifier)
-                                  .selectCategory(
-                                      selectedCategoryIndex == 2 ? 0 : 2),
-                            ),
-                            const SizedBox(width: 12),
-                            _CategoryCarouselCard(
-                              title:
-                                  l10n?.categorySportsTurfs ?? 'Sports Turfs',
-                              subtitle: l10n?.catSubTurf ?? 'Hourly Pitches',
-                              icon: Icons.sports_soccer_rounded,
-                              imageAsset: 'assets/images/cat_sports_turfs.jpg',
-                              gradient: const [
-                                Color(0xFF14B8A6),
-                                Color(0xFF0F766E),
-                              ],
-                              isSelected: selectedCategoryIndex == 3,
-                              onTap: () => ref
-                                  .read(selectedExploreCategoryProvider.notifier)
-                                  .selectCategory(
-                                      selectedCategoryIndex == 3 ? 0 : 3),
-                            ),
-                            const SizedBox(width: 12),
-                            _CategoryCarouselCard(
-                              title:
-                                  l10n?.categoryBuyProperty ?? 'Buy Property',
-                              subtitle: l10n?.catSubBuy ?? 'Verified Deeds',
-                              icon: Icons.real_estate_agent_rounded,
-                              gradient: const [
-                                Color(0xFF38BDF8),
-                                Color(0xFF0284C7),
-                              ],
-                              isSelected: selectedCategoryIndex == 4,
-                              onTap: () => ref
-                                  .read(selectedExploreCategoryProvider.notifier)
-                                  .selectCategory(
-                                      selectedCategoryIndex == 4 ? 0 : 4),
+                            Expanded(
+                              child: CategoryShowcaseCard(
+                                index: 1,
+                                title:
+                                    l10n?.categoryHotelStays ?? 'Hotel Stays',
+                                subtitle:
+                                    l10n?.catSubStay ?? 'Hotels & Resorts',
+                                icon: Icons.hotel_rounded,
+                                imageAsset: 'assets/images/cat_hotel_stays.jpg',
+                                gradient: const [
+                                  Color(0xFFF59E0B),
+                                  Color(0xFFD97706),
+                                ],
+                                onTap: () => _openCategoryScreen(2),
+                              ),
                             ),
                           ],
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: CategoryShowcaseCard(
+                                index: 2,
+                                title:
+                                    l10n?.categorySportsTurfs ?? 'Sports Turfs',
+                                subtitle:
+                                    l10n?.catSubTurf ?? 'Hourly Pitches',
+                                icon: Icons.sports_soccer_rounded,
+                                imageAsset:
+                                    'assets/images/cat_sports_turfs.jpg',
+                                gradient: const [
+                                  Color(0xFF14B8A6),
+                                  Color(0xFF0F766E),
+                                ],
+                                onTap: () => _openCategoryScreen(3),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: CategoryShowcaseCard(
+                                index: 3,
+                                title:
+                                    l10n?.categoryBuyProperty ?? 'Buy Property',
+                                subtitle: l10n?.catSubBuy ?? 'Verified Deeds',
+                                icon: Icons.real_estate_agent_rounded,
+                                gradient: const [
+                                  Color(0xFF38BDF8),
+                                  Color(0xFF0284C7),
+                                ],
+                                onTap: () => _openCategoryScreen(4),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
 
@@ -1299,17 +1405,26 @@ class _ExploreTabState extends ConsumerState<ExploreTab> {
                   ),
                 ),
 
-                // ── 6. Live Feed List / Empty State ──────────────────────────
+                // ── 6. Left-Right Sliding Listings Carousel / Empty State ──
                 if (feedState.items.isNotEmpty)
-                  SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    sliver: SliverList(
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) {
+                  SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: 318,
+                      child: ListView.separated(
+                        key: const ValueKey('latest_spaces_carousel'),
+                        scrollDirection: Axis.horizontal,
+                        physics: const BouncingScrollPhysics(),
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        itemCount: feedState.items.length,
+                        separatorBuilder: (_, _) => const SizedBox(width: 14),
+                        itemBuilder: (context, index) {
                           final item = feedState.items[index];
                           return ExploreListingCard(
+                            width: 282,
+                            margin: EdgeInsets.zero,
                             item: item,
-                            isFavorite: feedState.favoriteIds.contains(item.id),
+                            isFavorite:
+                                feedState.favoriteIds.contains(item.id),
                             onToggleFavorite: () => ref
                                 .read(exploreFeedProvider.notifier)
                                 .toggleFavorite(item.id),
@@ -1324,7 +1439,6 @@ class _ExploreTabState extends ConsumerState<ExploreTab> {
                             ),
                           );
                         },
-                        childCount: feedState.items.length,
                       ),
                     ),
                   )
@@ -1456,7 +1570,7 @@ class _ExploreTabState extends ConsumerState<ExploreTab> {
                 // ── 7. Host / Owner Quick-Publish CTA Card ───────────────────
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 22, 20, 34),
+                    padding: const EdgeInsets.fromLTRB(20, 22, 20, 112),
                     child: Container(
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
@@ -1558,21 +1672,19 @@ class _ExploreTabState extends ConsumerState<ExploreTab> {
   }
 }
 
-class _CategoryCarouselCard extends StatelessWidget {
+class _TypeFilterTile extends StatelessWidget {
   final String title;
   final String subtitle;
   final IconData icon;
-  final String? imageAsset;
-  final List<Color> gradient;
+  final Color accentColor;
   final bool isSelected;
   final VoidCallback onTap;
 
-  const _CategoryCarouselCard({
+  const _TypeFilterTile({
     required this.title,
     required this.subtitle,
     required this.icon,
-    this.imageAsset,
-    required this.gradient,
+    required this.accentColor,
     required this.isSelected,
     required this.onTap,
   });
@@ -1580,327 +1692,48 @@ class _CategoryCarouselCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return GestureDetector(
-      onTap: () {
-        HapticFeedback.selectionClick();
-        onTap();
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: 192,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(
-            color: isSelected
-                ? gradient.first
-                : (isDark
-                    ? AppColors.darkBorder
-                    : Colors.white.withValues(alpha: 0.7)),
-            width: isSelected ? 2.4 : 1.0,
+    return Material(
+      color: Colors.transparent,
+      child: ListTile(
+        onTap: onTap,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 6),
+        leading: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: accentColor.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(12),
           ),
-          boxShadow: [
-            BoxShadow(
-              color: isSelected
-                  ? gradient.first.withValues(alpha: 0.28)
-                  : Colors.black.withValues(alpha: isDark ? 0.30 : 0.10),
-              blurRadius: isSelected ? 16 : 12,
-              offset: const Offset(0, 6),
-            ),
-          ],
+          child: Icon(icon, color: accentColor, size: 20),
         ),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (imageAsset != null)
-              Image.asset(
-                imageAsset!,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) =>
-                    _ArchitecturalCategoryFallback(gradient: gradient),
-              )
-            else
-              _ArchitecturalCategoryFallback(gradient: gradient),
-
-            // Editorial scrim for sharp white text contrast
-            Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.black.withValues(alpha: 0.14),
-                    Colors.black.withValues(alpha: 0.18),
-                    Colors.black.withValues(alpha: 0.84),
-                  ],
-                  stops: const [0.0, 0.42, 1.0],
-                ),
-              ),
-            ),
-
-            // Top badge row
-            Positioned(
-              top: 12,
-              left: 12,
-              right: 12,
-              child: Row(
-                children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: gradient,
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(11),
-                      boxShadow: [
-                        BoxShadow(
-                          color: gradient.first.withValues(alpha: 0.40),
-                          blurRadius: 8,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: Icon(icon, color: Colors.white, size: 18),
-                  ),
-                  const Spacer(),
-                  if (isSelected)
-                    Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: gradient.first,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 1.5),
-                      ),
-                      child: const Icon(
-                        Icons.check_rounded,
-                        size: 13,
-                        color: Colors.white,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-
-            // Bottom title & subtitle
-            Positioned(
-              left: 14,
-              right: 14,
-              bottom: 13,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                            letterSpacing: -0.2,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white.withValues(alpha: 0.85),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.18),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.arrow_forward_rounded,
-                      size: 13,
-                      color: Colors.white,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ArchitecturalCategoryFallback extends StatelessWidget {
-  final List<Color> gradient;
-
-  const _ArchitecturalCategoryFallback({required this.gradient});
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(
-      painter: _SkylineBackdropPainter(accentColor: gradient.first),
-    );
-  }
-}
-
-class _SkylineBackdropPainter extends CustomPainter {
-  final Color accentColor;
-
-  _SkylineBackdropPainter({required this.accentColor});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    final skyPaint = Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFF0A2540), Color(0xFF0F3D5E), Color(0xFF06241B)],
-      ).createShader(Rect.fromLTWH(0, 0, w, h));
-    canvas.drawRect(Rect.fromLTWH(0, 0, w, h), skyPaint);
-
-    // Subtle twilight glow
-    final glowPaint = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          accentColor.withValues(alpha: 0.38),
-          Colors.transparent,
-        ],
-      ).createShader(Rect.fromCircle(center: Offset(w * 0.78, h * 0.24), radius: w * 0.45));
-    canvas.drawCircle(Offset(w * 0.78, h * 0.24), w * 0.45, glowPaint);
-
-    // Architectural high-rise silhouettes
-    final b1 = Paint()..color = const Color(0xFF0D2F45);
-    final b2 = Paint()..color = const Color(0xFF123F5C);
-    canvas.drawRect(Rect.fromLTWH(w * 0.08, h * 0.30, w * 0.26, h * 0.70), b1);
-    canvas.drawRect(Rect.fromLTWH(w * 0.36, h * 0.16, w * 0.30, h * 0.84), b2);
-    canvas.drawRect(Rect.fromLTWH(w * 0.68, h * 0.36, w * 0.24, h * 0.64), b1);
-
-    // Illuminated modern glass windows
-    final windowPaint = Paint()..color = const Color(0xFFFDE68A).withValues(alpha: 0.72);
-    for (int row = 0; row < 5; row++) {
-      for (int col = 0; col < 3; col++) {
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromLTWH(
-              w * 0.40 + col * 15.0,
-              h * 0.24 + row * 14.0,
-              9,
-              7,
-            ),
-            const Radius.circular(1.5),
-          ),
-          windowPaint,
-        );
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _SkylineBackdropPainter oldDelegate) =>
-      accentColor != oldDelegate.accentColor;
-}
-
-class _CityOptionChip extends StatelessWidget {
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _CityOptionChip({
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? (isDark ? AppColors.accent : AppColors.primary)
-              : (isDark ? AppColors.darkSurface : AppColors.background),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: isSelected
-                ? (isDark ? AppColors.accent : AppColors.primary)
-                : (isDark ? AppColors.darkBorder : AppColors.border),
-          ),
-        ),
-        child: Text(
-          label,
+        title: Text(
+          title,
           style: GoogleFonts.plusJakartaSans(
-            fontSize: 12.5,
-            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-            color: isSelected
-                ? (isDark ? AppColors.primaryDark : Colors.white)
-                : (isDark
-                    ? AppColors.darkTextPrimary
-                    : AppColors.textPrimary),
+            fontSize: 14,
+            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w700,
+            color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _SortOptionTile extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _SortOptionTile({
-    required this.title,
-    required this.icon,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return ListTile(
-      onTap: onTap,
-      contentPadding: EdgeInsets.zero,
-      leading: Icon(
-        icon,
-        color: isSelected
-            ? AppColors.accent
-            : (isDark ? AppColors.darkTextSecondary : AppColors.textSecondary),
-      ),
-      title: Text(
-        title,
-        style: GoogleFonts.plusJakartaSans(
-          fontSize: 14,
-          fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-          color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+        subtitle: Text(
+          subtitle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 11.5,
+            color: isDark
+                ? AppColors.darkTextSecondary
+                : AppColors.textSecondary,
+          ),
         ),
+        trailing: isSelected
+            ? Icon(Icons.check_circle_rounded, color: accentColor)
+            : Icon(
+                Icons.radio_button_unchecked_rounded,
+                size: 20,
+                color: isDark ? AppColors.darkBorder : AppColors.border,
+              ),
       ),
-      trailing: isSelected
-          ? const Icon(Icons.check_circle_rounded, color: AppColors.accent)
-          : null,
     );
   }
 }

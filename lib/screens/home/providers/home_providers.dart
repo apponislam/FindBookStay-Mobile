@@ -94,26 +94,20 @@ class ExploreFeedNotifier extends Notifier<ExploreFeedState> {
     state = state.copyWith(isLoading: true);
 
     try {
-      final results = await Future.wait([
-        _repository.fetchExploreListings(
-          categoryIndex: categoryIndex,
-          searchTerm: query.isEmpty ? null : query,
-          city: city,
-          featuredOnly: false,
-        ),
-        _repository.fetchExploreListings(
-          categoryIndex: categoryIndex,
-          searchTerm: query.isEmpty ? null : query,
-          city: city,
-          featuredOnly: true,
-        ),
-      ]);
+      final fetched = await _repository.fetchExploreListings(
+        categoryIndex: categoryIndex,
+        searchTerm: query.isEmpty ? null : query,
+        city: city,
+        featuredOnly: false,
+      );
 
       if (!ref.mounted) return;
 
-      final sortedAll = _applySort(results[0], state.sortOption);
-      final featured =
-          results[1].isNotEmpty ? results[1] : sortedAll.take(6).toList();
+      final sortedAll = _applySort(fetched, state.sortOption);
+      final flaggedFeatured = sortedAll.where((e) => e.isFeatured).toList();
+      final featured = flaggedFeatured.isNotEmpty
+          ? flaggedFeatured.take(6).toList()
+          : sortedAll.take(6).toList();
 
       state = state.copyWith(
         items: sortedAll,
@@ -183,6 +177,8 @@ class ExploreFeedNotifier extends Notifier<ExploreFeedState> {
         break;
       case ExploreSortOption.newest:
         list.sort((a, b) {
+          final typeCmp = a.type.index.compareTo(b.type.index);
+          if (typeCmp != 0) return typeCmp;
           final bDate = b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
           final aDate = a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
           return bDate.compareTo(aDate);

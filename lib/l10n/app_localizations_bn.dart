@@ -1574,4 +1574,61 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get chooseListingTypeSubtitle =>
       'ফর্ম খুলতে একটি ক্যাটাগরি নির্বাচন করুন';
+
+  @override
+  String get filterByTypeTitle => 'লিস্টিং-এর ধরন নির্বাচন করুন';
+
+  @override
+  String get filterControlsTitle => 'ফিল্টার ও নিয়ন্ত্রণ';
+
+  @override
+  String get subTypeLabel => 'ধরন';
+
+  @override
+  String get allTypes => 'সব';
+
+  @override
+  String get budgetRangeLabel => 'সর্বোচ্চ বাজেট';
+
+  @override
+  String get anyBudget => 'যেকোনো বাজেট';
+
+  @override
+  String get verifiedOnlyLabel => 'শুধুমাত্র যাচাইকৃত';
+
+  @override
+  String get applyFiltersBtn => 'ফিল্টার প্রয়োগ করুন';
+
+  @override
+  String resultsFoundCount(int count) {
+    return '$countটি স্পেস পাওয়া গেছে';
+  }
+
+  @override
+  String get viewAllBtn => 'সব দেখুন';
+
+  @override
+  String get chooseLocationTitle => 'অবস্থান নির্বাচন করুন';
+
+  @override
+  String get chooseLocationSubtitle =>
+      'বাংলাদেশের যেকোনো শহর বা এলাকা বেছে নিন';
+
+  @override
+  String get searchLocationHint => 'শহর বা এলাকা খুঁজুন (যেমন বনানী, ঢাকা)...';
+
+  @override
+  String get allBangladeshLabel => 'সারা বাংলাদেশ (সব শহর)';
+
+  @override
+  String get popularNeighborhoodsLabel => 'জনপ্রিয় এলাকাসমূহ';
+
+  @override
+  String get tapToPickCityArea => 'দ্রুত শহর ও এলাকা বাছুন';
+
+  @override
+  String get addressPreviewLabel => 'ঠিকানা প্রিভিউ';
+
+  @override
+  String get noMatchingLocations => 'কোনো শহর বা এলাকা পাওয়া যায়নি';
 }

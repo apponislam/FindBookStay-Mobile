@@ -7,6 +7,7 @@ import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import 'listing_form_widgets.dart';
+import 'location_selector_sheet.dart';
 
 /// Base helper utilities for validation, image picking, and shared form sections.
 class ListingFormHelpers {
@@ -230,7 +231,7 @@ class ListingFormHelpers {
     return map;
   }
 
-  /// Shared Location card section.
+  /// Shared Location card section with searchable City/Area picker & live preview.
   static Widget buildLocationSection(
     BuildContext context, {
     required TextEditingController addressController,
@@ -242,10 +243,218 @@ class ListingFormHelpers {
     bool useHomeDistrictDivision = false,
   }) {
     final l10n = AppLocalizations.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textPrimary =
+        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
+    final textSecondary =
+        isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
+    final borderColor = isDark ? AppColors.darkBorder : AppColors.border;
+
+    const quickSpots = <(String area, String city, String division)>[
+      ('Banani', 'Dhaka', 'Dhaka Division'),
+      ('Gulshan', 'Dhaka', 'Dhaka Division'),
+      ('Dhanmondi', 'Dhaka', 'Dhaka Division'),
+      ('Bashundhara R/A', 'Dhaka', 'Dhaka Division'),
+      ('Uttara', 'Dhaka', 'Dhaka Division'),
+      ('Kolatoli', "Cox's Bazar", 'Chattogram Division'),
+    ];
+
+    void applyLocation({
+      required String city,
+      String? area,
+      String? division,
+    }) {
+      HapticFeedback.selectionClick();
+      cityController.text = city;
+      if (area != null && area.trim().isNotEmpty) {
+        areaController.text = area.trim();
+      }
+      if (stateOrDistrictController.text.trim().isEmpty ||
+          useHomeDistrictDivision) {
+        stateOrDistrictController.text =
+            useHomeDistrictDivision ? city : (division ?? city);
+      } else {
+        stateOrDistrictController.text = division ?? city;
+      }
+      if (useHomeDistrictDivision &&
+          divisionController != null &&
+          division != null) {
+        divisionController.text = division;
+      }
+    }
+
     return ListingSectionCard(
       title: l10n?.locationSection ?? 'Location',
       icon: Icons.location_on_rounded,
       children: [
+        // Interactive City & Neighborhood Quick Picker
+        Material(
+          color: isDark ? AppColors.darkSurface : AppColors.background,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: AppColors.accent.withValues(alpha: 0.45)),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () async {
+              final picked = await showLocationSelectorSheet(
+                context,
+                initialCity: cityController.text.trim().isEmpty
+                    ? null
+                    : cityController.text.trim(),
+                initialArea: areaController.text.trim().isEmpty
+                    ? null
+                    : areaController.text.trim(),
+                showAllOption: false,
+              );
+              if (picked == null || picked.city == null) return;
+              applyLocation(
+                city: picked.city!,
+                area: picked.area,
+                division: picked.division,
+              );
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? AppColors.darkAccentLight
+                          : AppColors.accentLight,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.pin_drop_rounded,
+                      size: 18,
+                      color: isDark ? AppColors.accent : AppColors.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: ListenableBuilder(
+                      listenable: Listenable.merge(
+                        [areaController, cityController],
+                      ),
+                      builder: (context, _) {
+                        final area = areaController.text.trim();
+                        final city = cityController.text.trim();
+                        final summary = [
+                          if (area.isNotEmpty) area,
+                          if (city.isNotEmpty) city,
+                        ].join(', ');
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n?.tapToPickCityArea ??
+                                  'Quick Pick City & Area',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                                color: textPrimary,
+                              ),
+                            ),
+                            Text(
+                              summary.isNotEmpty
+                                  ? summary
+                                  : (l10n?.chooseLocationSubtitle ??
+                                      'Pick a city or neighborhood in Bangladesh'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                                color: summary.isNotEmpty
+                                    ? (isDark
+                                        ? AppColors.accent
+                                        : AppColors.primary)
+                                    : textSecondary,
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                  Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    color: textSecondary,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+
+        // 1-Tap Popular Neighborhood Chips
+        ListenableBuilder(
+          listenable: Listenable.merge([areaController, cityController]),
+          builder: (context, _) {
+            final currentArea = areaController.text.trim().toLowerCase();
+            final currentCity = cityController.text.trim().toLowerCase();
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: quickSpots.map((spot) {
+                  final isSelected = currentArea == spot.$1.toLowerCase() &&
+                      currentCity == spot.$2.toLowerCase();
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: GestureDetector(
+                      onTap: () => applyLocation(
+                        city: spot.$2,
+                        area: spot.$1,
+                        division: spot.$3,
+                      ),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 160),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 11,
+                          vertical: 6.5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? (isDark ? AppColors.accent : AppColors.primary)
+                              : (isDark
+                                  ? AppColors.darkSurface
+                                  : AppColors.background),
+                          borderRadius: BorderRadius.circular(11),
+                          border: Border.all(
+                            color: isSelected
+                                ? (isDark
+                                    ? AppColors.accent
+                                    : AppColors.primary)
+                                : borderColor,
+                          ),
+                        ),
+                        child: Text(
+                          spot.$1,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11.5,
+                            fontWeight:
+                                isSelected ? FontWeight.w800 : FontWeight.w600,
+                            color: isSelected
+                                ? (isDark
+                                    ? AppColors.primaryDark
+                                    : Colors.white)
+                                : textPrimary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: 14),
+
         ListingTextField(
           controller: addressController,
           label: l10n?.streetAddressLabel ?? 'Street Address',
@@ -320,6 +529,53 @@ class ListingFormHelpers {
             label: l10n?.divisionLabel ?? 'Division',
             hint: l10n?.divisionHint ?? 'Dhaka Division',
           ),
+
+        // Formatted Full Address Preview
+        ListenableBuilder(
+          listenable: Listenable.merge(
+            [addressController, areaController, cityController],
+          ),
+          builder: (context, _) {
+            final parts = [
+              addressController.text.trim(),
+              areaController.text.trim(),
+              cityController.text.trim(),
+            ].where((p) => p.isNotEmpty).toList();
+            if (parts.isEmpty) return const SizedBox.shrink();
+            return Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? AppColors.darkAccentLight
+                    : AppColors.accentLight,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.map_outlined,
+                    size: 16,
+                    color: isDark ? AppColors.accent : AppColors.primary,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '${l10n?.addressPreviewLabel ?? 'Address Preview'}: ${parts.join(', ')}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: isDark ? AppColors.accent : AppColors.primary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
       ],
     );
   }

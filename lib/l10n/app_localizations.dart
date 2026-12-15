@@ -3079,6 +3079,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select a category to open its publishing form'**
   String get chooseListingTypeSubtitle;
+
+  /// No description provided for @filterByTypeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Listing Type'**
+  String get filterByTypeTitle;
+
+  /// No description provided for @filterControlsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters & Controls'**
+  String get filterControlsTitle;
+
+  /// No description provided for @subTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sub-Type'**
+  String get subTypeLabel;
+
+  /// No description provided for @allTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allTypes;
+
+  /// No description provided for @budgetRangeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Max Budget'**
+  String get budgetRangeLabel;
+
+  /// No description provided for @anyBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Any Budget'**
+  String get anyBudget;
+
+  /// No description provided for @verifiedOnlyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified Only'**
+  String get verifiedOnlyLabel;
+
+  /// No description provided for @applyFiltersBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Filters'**
+  String get applyFiltersBtn;
+
+  /// No description provided for @resultsFoundCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} space(s) found'**
+  String resultsFoundCount(int count);
+
+  /// No description provided for @viewAllBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'View All'**
+  String get viewAllBtn;
+
+  /// No description provided for @chooseLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Location'**
+  String get chooseLocationTitle;
+
+  /// No description provided for @chooseLocationSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a city or neighborhood in Bangladesh'**
+  String get chooseLocationSubtitle;
+
+  /// No description provided for @searchLocationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search city or area (e.g. Banani, Dhaka)...'**
+  String get searchLocationHint;
+
+  /// No description provided for @allBangladeshLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'All Bangladesh (Every City)'**
+  String get allBangladeshLabel;
+
+  /// No description provided for @popularNeighborhoodsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular Neighborhoods'**
+  String get popularNeighborhoodsLabel;
+
+  /// No description provided for @tapToPickCityArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Pick City & Area'**
+  String get tapToPickCityArea;
+
+  /// No description provided for @addressPreviewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Address Preview'**
+  String get addressPreviewLabel;
+
+  /// No description provided for @noMatchingLocations.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching city or area found'**
+  String get noMatchingLocations;
 }
 
 class _AppLocalizationsDelegate
